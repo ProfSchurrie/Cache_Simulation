@@ -1,0 +1,301 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdint.h>
+#include "project.h"
+#define MAX_LINE_LENGTH 1024
+#define CYCLES_DEFAULT 1000
+#define DIRECTMAPPED_DEFAULT true
+#define CACHELINE_SIZE_DEFAULT 64
+#define CACHELINES_DEFAULT 160
+#define CACHELATENCY_DEFAULT 10
+#define MEMORYLATENCY_DEFAULT 200
+
+ struct Uint32_and_endptr
+ {
+    uint32_t number;
+    char* endptr;
+ };
+ 
+
+extern struct Result run_simulation (
+int cycles ,
+int directMapped ,
+unsigned cacheLines ,
+unsigned cacheLineSize ,
+unsigned cacheLatency ,
+unsigned memoryLatency ,
+size_t numRequests ,
+struct Request requests [ numRequests ] ,
+const char * tracefile ) ;
+
+struct Uint32_and_endptr string_to_uint32_and_mov_str(const char *str) {
+    char *endptr;
+    errno = 0;    // To distinguish success/failure after the call
+    unsigned long value;
+    if (str[0] == '0' && (str[1] == 'x' || str[1] == 'X')) {
+        value = strtoul(str, &endptr, 16);
+    } else {
+        value = strtoul(str, &endptr, 10);
+    }
+
+    // Check for various possible errors
+    if ((errno == ERANGE && (value == ULONG_MAX || value == 0))
+        || (errno != 0 && value == 0)) {
+        perror("strtoul");
+        exit(EXIT_FAILURE);
+    }
+
+    if (endptr == str) {
+        fprintf(stderr, "No digits were found\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // If the value is out of range for uint32_t, handle the error
+    if (value > UINT32_MAX) {
+        fprintf(stderr, "Value out of range for uint32_t\n");
+        exit(EXIT_FAILURE);
+    }
+
+    struct Uint32_and_endptr ret;
+
+    ret.endptr = endptr;
+    ret.number = (uint32_t)value;
+
+    return ret;
+}
+
+size_t countlines(char *filename)
+{
+    // count the number of lines in the file called filename                                    
+    FILE *program_file;
+    program_file = fopen(filename, "r");
+    char* line = NULL;
+    size_t len = 0;
+    __ssize_t read;
+    size_t lines = 0;
+
+    while ((read = getline(&line, &len, program_file)) != -1) {
+        lines++;
+    }
+    fclose(program_file);
+    if(line){
+        free(line);
+    }
+    return lines;
+}
+
+struct Request* read_req_from_file(const char* program_file_name, size_t lines){
+    FILE *program_file;
+    program_file = fopen(program_file_name, "r");
+    char* line = NULL;
+    size_t len = 0;
+    __ssize_t read;
+
+    struct Request *requests = malloc(lines * sizeof(struct Request));
+
+    for (int i = 0;(read = getline(&line, &len, program_file)) != -1; i++) {
+        uint32_t data = 0;
+        if(line[0] == '\n'){
+            continue;
+        }else if (line[0] == '\0')
+        {
+            break;
+        }
+        int we;
+        if(line[0] == 'W'){
+            we = 1;
+        }else if (line[0] = 'R')
+        {
+            we = 0;
+        }else{
+            printf("Error in file\n");
+            free(requests);
+            fclose(program_file);
+            exit(EXIT_FAILURE);
+        }
+        line++;
+        if(line[0] != ','){
+            printf("Error in file\n");
+            free(requests);
+            fclose(program_file);
+            exit(EXIT_FAILURE);
+        }
+        line++;
+        struct Uint32_and_endptr addr_and_ptr = string_to_uint32_and_mov_str(line);
+        uint32_t addr = addr_and_ptr.number;
+        line = addr_and_ptr.endptr;
+        if(we == 0){
+            if(line[0] != '\n' && line[0] != '\0'){
+                printf("Error in file\n");
+                free(requests);
+                fclose(program_file);
+                exit(EXIT_FAILURE);
+            }
+        }
+        else{
+            if(line[0] != ','){
+                printf("Error in file\n");
+                free(requests);
+                fclose(program_file);
+                exit(EXIT_FAILURE);
+            }
+            line++;
+            struct Uint32_and_endptr data_and_ptr = string_to_uint32_and_mov_str(line);
+            data = data_and_ptr.number;
+            if(data > 42949672964294967295){
+                printf("data to large\n");
+                free(requests);
+                fclose(program_file);
+                exit(EXIT_FAILURE);
+            }
+            line = data_and_ptr.endptr;
+            if(line[0] != '\n' && line[0] != '\0'){
+                printf("Error in file\n");
+                free(requests);
+                fclose(program_file);
+                exit(EXIT_FAILURE);
+            }
+        }
+        requests[i].addr = addr;
+        requests[i].data = data;
+        requests[i].we = we;
+    }
+
+    fclose(program_file);
+    return requests;
+}
+
+int main(int argc, char *argv[]){
+    int cycles = CYCLES_DEFAULT;
+    bool directmapped = DIRECTMAPPED_DEFAULT;
+    unsigned cacheline_size = CACHELINE_SIZE_DEFAULT;
+    unsigned cachelines = CACHELINES_DEFAULT;
+    unsigned cachelatancy = CACHELATENCY_DEFAULT;
+    unsigned memorylatancy = MEMORYLATENCY_DEFAULT;
+    char* tf = NULL;
+    char* program_file_name = NULL;
+
+    if(argc < 2){
+        printf("you need to parse the file name that contains the program.\n");
+        printf("For more information use --help\n");
+        return 0;
+    }
+
+    for(int i = 1;i < argc;i++){
+        if(strcmp(argv[i], "--directmapped") == 0){
+            directmapped = true;
+        }else if (strcmp(argv[i], "--fullassociative") == 0)
+        {
+            directmapped = false;
+        }else if (strcmp(argv[i], "--cacheline-size") == 0)
+        {
+            i++;
+            if(i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)){
+                printf("Cacheline size not provided or invalid\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            cacheline_size = atoi(argv[i]);
+        }else if (strcmp(argv[i], "--cachelines") == 0)
+        {
+            i++;
+            if(i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)){
+                printf("Cachelines not provided or invalid\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            cachelines = atoi(argv[i]);
+        }else if (strcmp(argv[i], "--cache-latency") == 0)
+        {
+            i++;
+            if(i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)){
+                printf("Cache latency not provided or invalid\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            cachelatancy = atoi(argv[i]);
+        }else if (strcmp(argv[i], "--memory-latency") == 0)
+        {
+            i++;
+            if(i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)){
+                printf("Memory latency not provided or invalid\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            memorylatancy = atoi(argv[i]);
+        }else if (strcmp(argv[i], "--cycles") == 0 || strcmp(argv[i], "-c") == 0)
+        {
+            i++;
+            if(i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)){
+                printf("Cycles not provided or invalid\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            cycles = atoi(argv[i]);
+        }else if (strncmp(argv[i], "--tf=",5) == 0)
+        {
+            if(strlen(argv[i]) <= 5){
+                printf("Output file not provided or invalid\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            tf = argv[i]+5;
+        }else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0)
+        {
+            printf("Required arguments:\n programm file: the location of the file that contains all read and write operations\n");
+            printf("Options:\n");
+            printf("-c <num> /--cycles <num>: number of cycles to be simulated  default: %i\n", CYCLES_DEFAULT);
+            printf("--directmapped: simualtes a direct associative cache    default: %i\n", DIRECTMAPPED_DEFAULT);
+            printf("--fullassociative: simualtes a full associative cache   default: %i\n", !DIRECTMAPPED_DEFAULT);
+            printf("--cacheline-size <num>: number of cachelines    default: %i\n", CACHELINE_SIZE_DEFAULT);
+            printf("--cache-latency <num>: latency of the cache in clock cycles. The latency is independent of hit or miss and of read or write  default: %i\n", CACHELATENCY_DEFAULT);
+            printf("--memory-latency <num>: latency of the memory in clock cycles. The latency is independent of read or write  default: %i\n", MEMORYLATENCY_DEFAULT);
+            printf("--tf=<file>: location of the file where the results of the program will be stored   default: no output file will be written\n");
+            return 0;
+        }else if (strncmp(argv[i], "-",1) == 0)
+        {
+            printf("Option unknown: %s\n", argv[i]);
+            printf("For more information use --help\n");
+            return 0;
+        }else{
+            if(program_file_name!=NULL){
+                printf("To many arguments given\n");
+                printf("For more information use --help\n");
+                return 0;
+            }
+            program_file_name = argv[i];
+        }
+    }
+    if(program_file_name == NULL){
+        printf("you need to parse the file name that contains the program.\n");
+        printf("For more information use --help\n");
+        return 0;
+    }
+
+    size_t numRequests = countlines(program_file_name);
+
+    struct Request* requests = read_req_from_file(program_file_name, numRequests);
+
+    //run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests, tf);
+
+
+    for(int i = 0;i < numRequests;i++){
+        printf("request%i: addr %u, data %u, we %i\n", i, requests[i].addr, requests[i].data, requests[i].we);
+    }
+    printf("numRequests: %lu\n", numRequests);
+    printf("cycles: %i \n", cycles);
+    printf("directmapped: %i \n", directmapped);
+    printf("cacheline_size: %i \n", cacheline_size);
+    printf("cachelines: %i \n", cachelines);
+    printf("cachelatancy: %i \n", cachelatancy);
+    printf("memorylatancy: %i \n", memorylatancy);
+    printf("tf: %s \n", tf);
+    printf("program_file_name: %s \n", program_file_name);
+    free(requests);
+    return 0;
+}
