@@ -8,13 +8,13 @@ SC_MODULE(cache_unit) {
     // Input signals
     sc_in<sc_uint<1>> we;
     sc_in<sc_uint<32>> addr;
-    sc_in<sc_uint<8>> data;
+    sc_in<sc_uint<32>> data;
     
     // Output signal
-    sc_out<sc_uint<8>> read_out;
+    sc_out<sc_uint<32>> read_out;
 
     // Cache storage
-    std::unordered_map<uint32_t, uint8_t> cache;
+    std::unordered_map<uint32_t, uint32_t> cache;
 
     // Process method
     void process() {
