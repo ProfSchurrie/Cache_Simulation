@@ -1,5 +1,5 @@
-#ifndef CACHE_UNIT_H
-#define CACHE_UNIT_H
+#ifndef CACHE_UNIT_HPP
+#define CACHE_UNIT_HPP
 
 #include <systemc.h>
 #include <unordered_map>
@@ -39,4 +39,4 @@ SC_MODULE(cache_unit) {
     }
 };
 
-#endif // CACHE_UNIT_H
+#endif // CACHE_UNIT_HPP

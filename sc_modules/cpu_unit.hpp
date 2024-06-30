@@ -1,5 +1,5 @@
-#ifndef CPU_UNIT_H
-#define CPU_UNIT_H
+#ifndef CPU_UNIT_HPP
+#define CPU_UNIT_HPP
 
 #include <systemc.h>
 
@@ -34,4 +34,4 @@ SC_MODULE(CPU_unit) {
     }
 };
 
-#endif // CPU_UNIT_H
+#endif // CPU_UNIT_HPP
