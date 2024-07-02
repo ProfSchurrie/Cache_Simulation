@@ -40,8 +40,9 @@ Quelle: https://www.youtube.com/watch?v=uwnsMaH-iV0
 
 - Implementierung eines Hauptspeichers, um verdrängte Daten wieder in den Cache zu laden
 - Abstraktionsebene: hardware-nahe Implementierung mit Gattern (ggf. komplexer) vs. abstrahierte Implementierung mit Arrays/Bitvektoren (Abschätzung der benötigten HW-Gatter schwieriger).
-- Aktualisierungsstrategien: Write-Through vs Write-Back
+- Aktualisierungsstrategien: Write-Through vs Write-Back -> Vorgabe von Write-Through
 - Ladestrategien: Write-Allocation vs. Write-Around
+- Voll-assoziativer Cache: Größe der Cachezeilen muss Zweierpotenz von 32 Bit/4 Byte sein (Zuortbarkeit der Offset-Bits)
 
 ## Mehr Ressourcen
 
