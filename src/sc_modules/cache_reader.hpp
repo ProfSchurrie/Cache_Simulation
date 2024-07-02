@@ -1,8 +1,7 @@
 #ifndef CACHE_READER_HPP
 #define CACHE_READER_HPP
 
-#include <systemc.h>
-#include "project.h"
+#include <systemc>
 
 SC_MODULE(cache_reader) {
     // Input signals

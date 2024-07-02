@@ -6,7 +6,7 @@
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>
-#include "project.h"
+#include "project.hpp"
 #define MAX_LINE_LENGTH 1024
 #define CYCLES_DEFAULT 1000
 #define DIRECTMAPPED_DEFAULT true

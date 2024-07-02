@@ -1,7 +1,7 @@
 #include <systemc.h>
 #include "sc_modules/cpu_unit.hpp"
 #include "sc_modules/cache_unit.hpp"
-#include "project.h"
+#include "project.hpp"
 
 
 
