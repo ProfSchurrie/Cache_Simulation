@@ -48,6 +48,6 @@ $(TARGET): $(C_OBJS) $(CPP_OBJS)
 
 clean:
 	rm -f $(TARGET)
-	rm -rf *.o
+	rm -rf src/*.o
 
 .PHONY: all debug release clean
