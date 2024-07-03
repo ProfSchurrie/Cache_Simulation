@@ -2,7 +2,11 @@
 #define CACHE_UNIT_HPP
 
 #include <systemc.h>
+using namespace sc_core;
 
+template<bool direct_mapped>
+template<int cacheline_size>
+template<int cacheline_amount>
 SC_MODULE(cache_unit) {
     // Input signals
     sc_in<sc_uint<1>> we_in;
@@ -26,6 +30,11 @@ SC_MODULE(cache_unit) {
 
     // Constructor
     SC_CTOR(cache_unit) {
+        if (direct_mapped) {
+            for (int i = 0; i < cacheline_amount; i++) {
+
+            }
+        }
         SC_METHOD(process);
         sensitive << we << addr << data;
     }
