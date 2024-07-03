@@ -147,12 +147,6 @@ struct Request* read_req_from_file(const char* program_file_name, size_t lines){
             line++;
             struct Uint32_and_endptr data_and_ptr = string_to_uint32_and_mov_str(line);
             data = data_and_ptr.number;
-            if(data > 42949672964294967295){
-                printf("data to large\n");
-                free(requests);
-                fclose(program_file);
-                exit(EXIT_FAILURE);
-            }
             line = data_and_ptr.endptr;
             if(line[0] != '\n' && line[0] != '\0'){
                 printf("Error in file\n");
