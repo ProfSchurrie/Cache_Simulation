@@ -10,7 +10,7 @@ template <int dataWidth>
 SC_MODULE(STORAGE)
 {
     sc_in<sc_bv<dataWidth>> data;
-    sc_in<int> adress;
+    sc_in<int> address;
     sc_in<bool> we;
 
     sc_out<sc_bv<dataWidth>> result;
@@ -20,7 +20,7 @@ SC_MODULE(STORAGE)
     SC_CTOR(STORAGE)
     {
         SC_THREAD(update);
-        sensitive << we << data << adress;
+        sensitive << we << data << address;
     }
 
     void update()
@@ -29,16 +29,16 @@ SC_MODULE(STORAGE)
         {
             if (we)
             {
-                storage[adress] = data;
+                storage[address] = data;
             }
             else
             {
-                if (storage.find(adress) == storage.end())
+                if (storage.find(address) == storage.end())
                 {
                     // Alternatively set result to a default value - e.g. -1
-                    throw std::invalid_argument("Accessing unwritten adress.");
+                    throw std::invalid_argument("Accessing unwritten address.");
                 }
-                result = storage[adress];
+                result = storage[address];
             }
 
             wait();
