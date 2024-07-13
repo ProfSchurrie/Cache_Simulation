@@ -5,3 +5,4 @@ gcc --version
 g++ --version
 make clean
 make
+./program
