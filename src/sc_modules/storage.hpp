@@ -6,39 +6,45 @@
 #include <unordered_map>
 using namespace sc_core;
 
-template <int dataWidth>
+template <int dataWidth, int cacheline_width>
 SC_MODULE(STORAGE)
 {
-    sc_in<sc_bv<dataWidth>> data;
-    sc_in<int> address;
+    sc_vector<sc_in<sc_uint<dataWidth>>> data;
+    sc_in<int> address_in;
     sc_in<bool> we;
 
-    sc_out<sc_bv<dataWidth>> result;
+    sc_vector<sc_out<sc_uint<dataWidth>>> result;
 
-    std::unordered_map<int, sc_bv<dataWidth>> storage;
+    std::unordered_map<int, sc_uint<dataWidth>> storage;
 
     SC_CTOR(STORAGE)
     {
         SC_THREAD(update);
-        sensitive << we << data << address;
+        sensitive << we << data << address_in;
     }
 
     void update()
     {
+        int address = address_in.read()&0xfffffffc;
+
         while (true)
         {
             if (we)
             {
-                storage[address] = data;
+                for(int i = 0;i < cacheline_width; i++){
+                    storage[address+i] = data[i].read();
+                }
             }
             else
             {
-                if (storage.find(address) == storage.end())
+                if (storage.find(address + cacheline_width) == storage.end())
                 {
                     // Alternatively set result to a default value - e.g. -1
                     throw std::invalid_argument("Accessing unwritten address.");
                 }
-                result = storage[address];
+                for(int i = 0;i < cacheline_width; i++){
+                    result[i].write(storage[address+i]);
+                }
             }
 
             wait();

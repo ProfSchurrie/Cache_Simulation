@@ -11,11 +11,12 @@ SC_MODULE(CACHE_LINE_DM) {
     // Input
     sc_in<bool> we;
     sc_in<int> tag_in;
-    sc_in<sc_uint<cache_line_width>> data_in;
+    // sc_in<sc_uint<cache_line_width>> data_in;
     
     // Output
     sc_out<bool> hit;
-    sc_out<sc_uint<cache_line_width>> data_out;
+    sc_vector<sc_out<sc_uint<32>>> data_out;
+    sc_out<uint32_t> tag_out;
 
     bool valid;
     uint32_t tag;
@@ -23,27 +24,32 @@ SC_MODULE(CACHE_LINE_DM) {
 
     // Process method
     void process() {
-        if (we) {
-            tag = tag_in.read();
-            data = data_in.read();
-            valid = true;
-        } else {
+        if (!we) {
             if (valid && tag == tag_in.read()) {
-                data_out.write(data);
+                for(int i = 0; i < data_out.size(); i++){
+                    data_out[i].write(data[i]);
+                }
                 hit.write(true)
             }
         }
+        tag_out.write(tag);
     }
 
     // Direct update from Cache Unit
     void update(uint32_t new_tag, uint32_t new_data[]) {
         valid = true;
         tag = new_tag;
-        data = new_data;
+        for(int i = 0; i < data_out.size(); i++){
+            data_out[i].write(new_data[i]);
+        }
+    }
+
+    void set_valid(bool valid){
+        this.valid = valid;
     }
 
     // Constructor
-    SC_CTOR(CACHE_LINE_DM) : valid(false), tag(-1), data({}) {
+    SC_CTOR(CACHE_LINE_DM) : valid(false), tag(-1), data({}), data_out("data_out", cache_line_width / 4) {
         SC_METHOD(process);
         sensitive << we << tag_in <<data_in;
     }
