@@ -16,8 +16,8 @@ struct Cache_Unit: public sc_module {
     int index_bits;
 
     // Moduls
-    CACHE_LINE_DM<cacheline_size>** cache_lines = nullptr;
-    STORAGE<32, cacheline_size>* storage = nullptr;
+    CACHE_LINE_DM<cacheline_size>** cache_lines;
+    STORAGE<32, cacheline_size>* storage;
 
     // Input signals
     sc_in<bool> we_in;
@@ -41,18 +41,38 @@ struct Cache_Unit: public sc_module {
      cachelatency(cachelatency), offset_bits(offset_bits), index_bits(index_bits),
      cache_hits("cache_hits", cacheline_amount), tags_in("tags_in", cacheline_amount), 
      memline_in("memline_in", cacheline_size/4), read_out("read_out", cacheline_amount),
-     memline_out("memline_out", cacheline_size/4)
+     memline_out("memline_out", cacheline_size/4), cache_lines(nullptr), 
+     storage(nullptr)
     {
 
         cache_lines = new CACHE_LINE_DM<cacheline_size>*[cacheline_amount]; 
         for (int i = 0; i < cacheline_amount; ++i) {
             cache_lines[i] = new CACHE_LINE_DM<cacheline_size>("cacheline " + std::to_string(i));
+            cache_lines[i]->tag_in(read_out[i]);
+            cache_hits[i](cache_lines[i]->hit);
+            tags_in[i](cache_lines[i]->tag_out);
         }
         storage = new STORAGE<32, cacheline_size>("storage");
+        storage->address_in(addr_out);
+        storage->we(we_out);
+        for(int i = 0;i < memline_out.size(); i++){
+            storage->data[i](memline_out[i]);
+            memline_in[i](storage->result[i]);
+        }
+
+
         
         SC_METHOD(process);
         sensitive << we_in << addr_in << data_in;
         cout << "Test2";
+    }
+
+    ~Cache_Unit() {
+        for (int i = 0; i < cacheline_amount; ++i) {
+            delete cache_lines[i];
+        }
+        delete[] cache_lines;
+        delete storage;
     }
 
     void process() {
@@ -60,8 +80,6 @@ struct Cache_Unit: public sc_module {
         int tag = addr_in.read().range(31, offset_bits + index_bits);
         int index = addr_in.read().range(offset_bits + index_bits - 1, offset_bits);
         int offset = addr_in.read().range(offset_bits - 1, 0);
-
-        we_out.write(0);
 
         for (unsigned i = 0; i < read_out.size(); ++i) {
             read_out[i].write(0);
