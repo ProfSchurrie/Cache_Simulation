@@ -89,7 +89,7 @@ struct Cache_Unit: public sc_module {
             read_out[index].write(tag);
         }
 
-        wait(cachelatency, SC_NS);
+        wait(SC_ZERO_TIME);
 
         CACHE_LINE_DM<cacheline_size>* current_line = cache_lines[index];
         sc_vector<sc_uint<32>> cacheline = current_line.data_out;
@@ -118,7 +118,7 @@ struct Cache_Unit: public sc_module {
             else{
                 addr_out.write(addr_in.read());
                 we_out.write(0);
-                wait(memorylatency, SC_NS);
+                wait(SC_ZERO_TIME);
                 sc_uint<32> new_line[cacheline_size/4];
                 for(int i = 0;i < memline_in.size(); i++) {
                     new_line[i] = memline_in[i].read();
@@ -141,7 +141,7 @@ struct Cache_Unit: public sc_module {
             if(!cache_hit){
                 addr_out.write(addr_in.read());
                 we_out.write(0);
-                wait(memorylatency, SC_NS);
+                wait(SC_ZERO_TIME);
                 data_out.write(memline_in[offset].read());
                 sc_uint<32> write_line[cacheline_size/4];
                 for(int i = 0;i < write_line.size(); i++){
