@@ -9,7 +9,6 @@ template<int cache_line_width>
 SC_MODULE(CACHE_LINE_DM) {
 
     // Input
-    sc_in<bool> we;
     sc_in<int> tag_in;
     // sc_in<sc_uint<cache_line_width>> data_in;
     
@@ -24,13 +23,11 @@ SC_MODULE(CACHE_LINE_DM) {
 
     // Process method
     void process() {
-        if (!we) {
-            if (valid && tag == tag_in.read()) {
-                for(int i = 0; i < data_out.size(); i++){
-                    data_out[i].write(data[i]);
-                }
-                hit.write(true);
+        if (valid && tag == tag_in.read()) {
+            for(int i = 0; i < data_out.size(); i++){
+                data_out[i].write(data[i]);
             }
+            hit.write(true);
         }
         tag_out.write(tag);
     }
@@ -51,7 +48,7 @@ SC_MODULE(CACHE_LINE_DM) {
     // Constructor
     SC_CTOR(CACHE_LINE_DM) : valid(false), tag(-1), data({}), data_out("data_out", cache_line_width / 4) {
         SC_METHOD(process);
-        sensitive << we << tag_in;
+        sensitive << tag_in;
     }
 };
 
