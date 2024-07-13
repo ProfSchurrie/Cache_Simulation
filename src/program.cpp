@@ -12,9 +12,9 @@ unsigned memoryLatency ,
 size_t numRequests ,
 struct Request requests [] ,
 const char * tracefile) {
-    CPU_unit cpu = CPU_unit("cpu");
-    Cache_Unit<cacheLineSize> cache_unit = Cache_Unit<cacheLineSize>("cache_unit", 
-    cacheLines, memoryLatency, cacheLatency, log2(cacheLineSize/4), log2(cacheLines));
+    CPU_unit cpu("cpu");
+    Cache_Unit<cacheLineSize> cache_unit("cache_unit", cacheLines, memoryLatency, cacheLatency, log2(cacheLineSize / 4), log2(cacheLines));
+    sc_signal<sc_uint<32>> addr;
     cache_unit.we_in(cpu.we_out);
     cache_unit.addr_in(cpu.address_out);
     cache_unit.data_in(data_out);
