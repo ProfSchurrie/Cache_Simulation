@@ -22,9 +22,4 @@ struct Cache_Unit_DM : public sc_module {
     SC_HAS_PROCESS(Cache_Unit_DM)
 }
 
-int sc_main(int argc, char *argv[]) {
-    Cache_Unit_DM cache_unit("test", 1337, 42);
-    return EXIT_SUCCESS;
-}
-
 #endif // CACHE_UNIT_HPP

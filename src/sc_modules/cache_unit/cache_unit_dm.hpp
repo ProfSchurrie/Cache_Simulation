@@ -6,7 +6,7 @@
 #include "sc_modules/cache_reader/cache_reader_output.hpp"
 #include "sc_modules/cache_line/cache_line_dm.hpp"
 #include "sc_modules/storage.hpp"
-#include "sc_modules/multiplexer.hpp"
+#include "sc_modules/addr_splitter.hpp"
 #include <systemc.h>
 using namespace sc_core;
 
@@ -14,6 +14,8 @@ template <int cacheline_size>
 struct Cache_Unit_DM : public sc_module {
     int cacheline_amount;
     unsigned memorylatacy;
+    int offset_bits;
+    int index_bits;
 
     // Moduls
     CACHE_LINE_DM<cacheline_size>** cache_lines = nullptr;
@@ -21,8 +23,7 @@ struct Cache_Unit_DM : public sc_module {
     cache_read_out* reader_output = nullptr;
     output* output = nullptr;
     STORAGE* storage = nullptr;
-    TAG_MULTIPLEXER* tag_multiplexer = nullptr;
-    ADDR_MULTIPLEXER* addr_multiplexer = nullptr;
+    ADDR_SPLITTER* addr_splitter = nullptr;
 
     // Input signals
     sc_in<bool> we_in;
@@ -50,10 +51,8 @@ struct Cache_Unit_DM : public sc_module {
         reader_output = new cache_read_out<cacheline_size>("reader_output", cacheline_size/8, cacheline_amount);
         output = new output<cacheline_size>("output", cacheline_size/8, cacheline_amount, memorylatacy);
         storage = new STORAGE<32>("storage");
-        tag_multiplexer = new TAG_MULTIPLEXER("tag_multiplexer", cacheline_amount);
-        addr_multiplexer = new ADDR_MULTIPLEXER("addr_multiplexer");
-
-
+        addr_splitter = new ADD("tag_multiplexer", cacheline_amount);
+        
         sc_vector<sc_signal<int>> tags_out_ri("tags out reader input", cacheline_amount);
         sc_vector<sc_signal<int>> tags_out_mp("tags out tag_multiplexer", cacheline_amount);
         sc_vector<sc_signal<bool>> cache_hits("cache_hits", cacheline_amount);
@@ -66,7 +65,6 @@ struct Cache_Unit_DM : public sc_module {
         sc_signal<sc_uint<32>> multi_addr;
 
 
-        tag_multiplexer->we(we_in);
 
         reader_input->we_in(we_in);
         reader_input->addr_in(addr_in);
@@ -123,7 +121,37 @@ struct Cache_Unit_DM : public sc_module {
     }
 
     void process() {
-        cout << "Test1";
+        //Calculate tag, index & offset
+        addr_splitter.addr.write(addr_in.read());
+        addr_splitter.index_length.write(index_bits);
+        addr_splitter.offset_length.write(offset_bits);
+        wait(SC_ZERO_TIME);
+
+        int tag = addr_splitter.tag_bits.read();
+        int index = addr_splitter.index_bits.read();
+        int offset = addr_splitter.offset_bits.read();
+        wait(SC_ZERO_TIME);
+
+        if (we_in.read()) {
+            //WRITER
+            //Select cache_line & get data
+            CACHE_LINE_DM current_line = cache_lines[index];
+            sc_vector<sc_out<sc_uint<32>>> line_vector = current_line.data_out;
+            line_vector[offset] = data_in.read();
+            current_line.update(tag, line_vector);
+
+            wait(SC_ZERO_TIME);
+
+            //Write-through to storage
+            storage.data = data_in.read();
+            storage.address = addr_in.read();
+            storage.we = true;
+
+            wait(SC_ZERO_TIME);
+
+        } else {
+            //READER
+        }
     }
 
     SC_HAS_PROCESS(Cache_Unit_DM)

@@ -23,11 +23,14 @@ void run_simulation(size_t numRequests, Request* requests) {
     cpu_unit.data_out(data_out_sig);
     cpu_unit.we_out(we_out_sig);
 
-    cache_unit cache_unit("cache_unit");
-    cache_unit.we(we_out_sig);
-    cache_unit.addr(address_out_sig);
-    cache_unit.data(data_out_sig);
-    cache_unit.read_out(read_result_sig); // Write to the read result signal
+    //cache_unit cache_unit("cache_unit");
+    //cache_unit.we(we_out_sig);
+    //cache_unit.addr(address_out_sig);
+    //cache_unit.data(data_out_sig);
+    //cache_unit.read_out(read_result_sig); // Write to the read result signal
+
+    cache_unit_dm cache_unit("test", 1337, 42);
+
 
     sc_start(10, SC_NS);
 
