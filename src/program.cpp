@@ -1,6 +1,6 @@
 #include <systemc.h>
 #include "sc_modules/cpu_unit.hpp"
-#include "sc_modules/cache_unit.hpp"
+#include "sc_modules/cache_unit/cache_unit_dm.hpp"
 #include "project.hpp"
 
 
@@ -29,7 +29,7 @@ void run_simulation(size_t numRequests, Request* requests) {
     //cache_unit.data(data_out_sig);
     //cache_unit.read_out(read_result_sig); // Write to the read result signal
 
-    cache_unit_dm cache_unit("test", 1337, 42);
+    Cache_Unit_DM cache_unit("test", 1337, 42);
 
 
     sc_start(10, SC_NS);

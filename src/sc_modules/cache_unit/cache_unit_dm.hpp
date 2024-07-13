@@ -2,9 +2,9 @@
 #define CACHE_UNIT_DM_HPP
 
 #include <string>
-#include "sc_modules/cache_line/cache_line_dm.hpp"
-#include "sc_modules/storage.hpp"
-#include "sc_modules/addr_splitter.hpp"
+#include "../cache_line/cache_line_dm.hpp"
+#include "../storage.hpp"
+#include "../addr_splitter.hpp"
 #include <systemc.h>
 using namespace sc_core;
 
