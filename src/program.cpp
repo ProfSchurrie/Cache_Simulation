@@ -1,6 +1,6 @@
 #include <systemc.h>
 #include "sc_modules/cpu_unit.hpp"
-#include "sc_modules/cache_unit.hpp"
+#include "sc_modules/cache_unit/cache_unit_dm.hpp"
 #include "project.hpp"
 
 
