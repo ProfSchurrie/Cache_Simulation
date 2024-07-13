@@ -13,12 +13,11 @@ size_t numRequests ,
 struct Request requests [] ,
 const char * tracefile) {
     CPU_unit cpu("cpu");
-    Cache_Unit<cacheLineSize> cache_unit("cache_unit", cacheLines, memoryLatency, cacheLatency, log2(cacheLineSize / 4), log2(cacheLines));
-    sc_signal<sc_uint<32>> addr;
+    Cache_Unit<4> cache_unit("cache_unit", cacheLines, memoryLatency, cacheLatency, log2(cacheLineSize / 4), log2(cacheLines));
     cache_unit.we_in(cpu.we_out);
     cache_unit.addr_in(cpu.address_out);
-    cache_unit.data_in(data_out);
-    cpu.read_result_in(cache_unit.read_result_out);
+    cache_unit.data_in(cpu.data_out);
+    cpu.read_result_in(cache_unit.data_out);
     sc_signal<sc_uint<32>> addr;
     sc_signal<sc_uint<32>> data;
     sc_signal<bool> we;

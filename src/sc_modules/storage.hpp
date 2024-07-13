@@ -20,7 +20,7 @@ SC_MODULE(STORAGE)
     SC_CTOR(STORAGE) : data("data", cacheline_width / 4), result("result", cacheline_width / 4)
     {
         SC_THREAD(update);
-        sensitive << we << data << address_in;
+        sensitive << we << address_in;
     }
 
     void update()

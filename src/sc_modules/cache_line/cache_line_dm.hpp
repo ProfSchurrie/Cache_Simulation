@@ -45,8 +45,15 @@ SC_MODULE(CACHE_LINE_DM) {
         this.valid = valid;
     }
 
+    SC_HAS_PROCESS(CACHE_LINE_DM);
+
     // Constructor
-    SC_CTOR(CACHE_LINE_DM) : valid(false), tag(-1), data({}), data_out("data_out", cache_line_width / 4) {
+    //SC_CTOR(CACHE_LINE_DM) : valid(false), tag(-1), data({}), data_out("data_out", cache_line_width / 4) {
+    //    SC_METHOD(process);
+    //    sensitive << tag_in;
+    //}
+    CACHE_LINE_DM(sc_module_name name) : sc_module(name), valid(false), tag(-1), data({}), data_out("data_out", cache_line_width / 4)
+    {
         SC_METHOD(process);
         sensitive << tag_in;
     }

@@ -30,8 +30,8 @@ struct Cache_Unit: public sc_module {
     // Output signal
     sc_out<sc_uint<32>> data_out;
     sc_vector<sc_out<int>> read_out;
-    sc_out<sc_uint<32>> addr_out;
-    sc_out<sc_uint<1>> we_out;
+    sc_out<int> addr_out;
+    sc_out<bool> we_out;
     sc_vector<sc_out<sc_uint<32>>> memline_out;
 
 
@@ -47,7 +47,8 @@ struct Cache_Unit: public sc_module {
 
         cache_lines = new CACHE_LINE_DM<cacheline_size>*[cacheline_amount]; 
         for (int i = 0; i < cacheline_amount; ++i) {
-            cache_lines[i] = new CACHE_LINE_DM<cacheline_size>("cacheline " + std::to_string(i));
+            std::string line_name = "cacheline " + std::to_string(i);
+            cache_lines[i] = new CACHE_LINE_DM<cacheline_size>(sc_gen_unique_name(line_name.c_str()));
             cache_lines[i]->tag_in(read_out[i]);
             cache_hits[i](cache_lines[i]->hit);
             tags_in[i](cache_lines[i]->tag_out);
@@ -92,7 +93,7 @@ struct Cache_Unit: public sc_module {
         wait(SC_ZERO_TIME);
 
         CACHE_LINE_DM<cacheline_size>* current_line = cache_lines[index];
-        sc_vector<sc_uint<32>> cacheline = current_line.data_out;
+        sc_vector<sc_uint<32>> cacheline = current_line->data_out;
         bool cache_hit = cache_hits[index];
 
         if (we_in.read()) {
@@ -107,9 +108,9 @@ struct Cache_Unit: public sc_module {
 
             if(cache_hit){
                 line_vector[offset] = data_in.read();
-                current_line.update(tag, line_vector);
+                current_line->update(tag, line_vector);
                 wait(SC_ZERO_TIME);
-                for(int i = 0;i < line_vector.size(); i++){
+                for(int i = 0;i < sizeof(line_vector); i++){
                     memline_out[i].write(line_vector[i]);
                 }
                 addr_out.write(addr_in.read());
@@ -124,18 +125,18 @@ struct Cache_Unit: public sc_module {
                     new_line[i] = memline_in[i].read();
                 }
                 new_line[offset] = data_in.read();
-                for(int i = 0;i < line_vector.size(); i++){
+                for(int i = 0;i < sizeof(line_vector); i++){
                     memline_out[i].write(line_vector[i]);
                 }
 
                 int old_tag = tags_in[index].read();
                 addr_out.write((old_tag<<offset_bits));
                 we_out.write(1);
-                current_line.update(tag, new_line);
+                current_line->update(tag, new_line);
             }
 
             line_vector[offset] = data_in.read();
-            current_line.update(tag, line_vector);
+            current_line->update(tag, line_vector);
 
         } else {
             if(!cache_hit){
@@ -144,10 +145,10 @@ struct Cache_Unit: public sc_module {
                 wait(SC_ZERO_TIME);
                 data_out.write(memline_in[offset].read());
                 sc_uint<32> write_line[cacheline_size/4];
-                for(int i = 0;i < write_line.size(); i++){
+                for(int i = 0;i < sizeof(write_line); i++){
                     write_line[i] = memline_in[i].read();
                 }
-                cache_lines[index].update(tag, write_line);
+                cache_lines[index]->update(tag, write_line);
             } else{
                 data_out.write(cacheline[offset]);
             }
