@@ -43,7 +43,10 @@ struct Cache_Unit_DM : public sc_module {
     Cache_Unit_DM(sc_module_name name, int cacheline_amount, unsigned memorylatacy,
      unsigned cachelatacy, int offset_bits, int index_bits) : sc_module(name) 
     : sc_module(name), cacheline_amount(cacheline_amount), memory_latency(memory_latency),
-     cachelatacy(cachelatacy), offset_bits(offset_bits), index_bits(index_bits)
+     cachelatacy(cachelatacy), offset_bits(offset_bits), index_bits(index_bits),
+     cache_hits("cache_hits", cacheline_amount), tags_in("tags_in", cacheline_amount), 
+     memline_in("memline_in", cacheline_size/4), read_out("read_out", cacheline_amount),
+     memline_out("memline_out", cacheline_size/4)
     {
 
         cache_lines = new CACHE_LINE_DM<cacheline_size>*[cacheline_amount]; 

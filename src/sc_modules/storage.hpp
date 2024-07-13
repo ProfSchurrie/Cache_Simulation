@@ -17,7 +17,7 @@ SC_MODULE(STORAGE)
 
     std::unordered_map<int, sc_uint<dataWidth>> storage;
 
-    SC_CTOR(STORAGE)
+    SC_CTOR(STORAGE) : data("data", cacheline_width / 4), result("result", cacheline_width / 4)
     {
         SC_THREAD(update);
         sensitive << we << data << address_in;
@@ -31,18 +31,18 @@ SC_MODULE(STORAGE)
         {
             if (we)
             {
-                for(int i = 0;i < cacheline_width; i++){
+                for(int i = 0;i < cacheline_width/4; i++){
                     storage[address+i] = data[i].read();
                 }
             }
             else
             {
-                if (storage.find(address + cacheline_width) == storage.end())
+                if (storage.find(address + cacheline_width/4) == storage.end())
                 {
                     // Alternatively set result to a default value - e.g. -1
                     throw std::invalid_argument("Accessing unwritten address.");
                 }
-                for(int i = 0;i < cacheline_width; i++){
+                for(int i = 0;i < cacheline_width/4; i++){
                     result[i].write(storage[address+i]);
                 }
             }
