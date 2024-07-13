@@ -30,7 +30,7 @@ unsigned cacheLineSize ,
 unsigned cacheLatency ,
 unsigned memoryLatency ,
 size_t numRequests ,
-struct Request requests [ numRequests ] ,
+struct Request* requests,
 const char * tracefile ) ;
 
 struct Uint32_and_endptr string_to_uint32_and_mov_str(const char *str) {

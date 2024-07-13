@@ -1,9 +1,7 @@
-#include <systemc.h>
+#include <systemc>
 #include "sc_modules/cpu_unit.hpp"
 #include "sc_modules/cache_unit/cache_unit.hpp"
 #include "project.hpp"
-
-
 
 void run_simulation(int cycles ,
 int directMapped ,

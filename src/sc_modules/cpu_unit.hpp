@@ -29,14 +29,11 @@ SC_MODULE(CPU_unit) {
         }
     }
 
-    // Constructor
-    SC_CTOR(CPU_unit) {
-        SC_THREAD(process); // Register the process with SC_THREAD
-        // Initialize outputs (optional but good practice)
-        address_out.initialize(0);
-        data_out.initialize(0);
-        we_out.initialize(false);
-        read_result_out.initialize(0);
+    SC_HAS_PROCESS(CPU_unit);
+
+    CPU_unit(sc_module_name name): sc_module(name)
+    {
+        SC_THREAD(process);
     }
 };
 
