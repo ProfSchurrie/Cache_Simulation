@@ -1,28 +1,23 @@
-#ifndef CACHE_UNIT_DM_HPP
-#define CACHE_UNIT_DM_HPP
+#ifndef CACHE_UNIT_HPP
+#define CACHE_UNIT_HPP
 
 #include <string>
 #include "../cache_line/cache_line_dm.hpp"
 #include "../storage.hpp"
-#include "../addr_splitter.hpp"
 #include <systemc.h>
 using namespace sc_core;
 
 template <int cacheline_size>
-struct Cache_Unit_DM : public sc_module {
+struct Cache_Unit: public sc_module {
     int cacheline_amount;
-    unsigned memorylatacy;
-    unsigned cachelatacy;
+    unsigned memorylatency;
+    unsigned cachelatency;
     int offset_bits;
     int index_bits;
 
     // Moduls
     CACHE_LINE_DM<cacheline_size>** cache_lines = nullptr;
-    cache_reader* reader_input = nullptr;
-    cache_read_out* reader_output = nullptr;
-    output* output = nullptr;
-    STORAGE* storage = nullptr;
-    ADDR_SPLITTER* addr_splitter = nullptr;
+    STORAGE<32, cacheline_size>* storage = nullptr;
 
     // Input signals
     sc_in<bool> we_in;
@@ -40,10 +35,10 @@ struct Cache_Unit_DM : public sc_module {
     sc_vector<sc_out<sc_uint<32>>> memline_out;
 
 
-    Cache_Unit_DM(sc_module_name name, int cacheline_amount, unsigned memorylatacy,
-     unsigned cachelatacy, int offset_bits, int index_bits) : sc_module(name) 
-    : sc_module(name), cacheline_amount(cacheline_amount), memory_latency(memory_latency),
-     cachelatacy(cachelatacy), offset_bits(offset_bits), index_bits(index_bits),
+    Cache_Unit(sc_module_name name, int cacheline_amount, unsigned memorylatency,
+     unsigned cachelatency, int offset_bits, int index_bits)
+    : sc_module(name), cacheline_amount(cacheline_amount), memorylatency(memorylatency),
+     cachelatency(cachelatency), offset_bits(offset_bits), index_bits(index_bits),
      cache_hits("cache_hits", cacheline_amount), tags_in("tags_in", cacheline_amount), 
      memline_in("memline_in", cacheline_size/4), read_out("read_out", cacheline_amount),
      memline_out("memline_out", cacheline_size/4)
@@ -51,10 +46,9 @@ struct Cache_Unit_DM : public sc_module {
 
         cache_lines = new CACHE_LINE_DM<cacheline_size>*[cacheline_amount]; 
         for (int i = 0; i < cacheline_amount; ++i) {
-            cache_lines[i] = new CACHE_LINE_DM<int>("cacheline " + std::to_string(i));
+            cache_lines[i] = new CACHE_LINE_DM<cacheline_size>("cacheline " + std::to_string(i));
         }
-        storage = new STORAGE<32>("storage");
-        addr_splitter = new ADD("addr_splitter", cacheline_amount);
+        storage = new STORAGE<32, cacheline_size>("storage");
         
         SC_METHOD(process);
         sensitive << we_in << addr_in << data_in;
@@ -63,15 +57,9 @@ struct Cache_Unit_DM : public sc_module {
 
     void process() {
         //Calculate tag, index & offset
-        addr_splitter.addr.write(addr_in.read());
-        addr_splitter.index_length.write(index_bits);
-        addr_splitter.offset_length.write(offset_bits);
-        wait(SC_ZERO_TIME);
-
-        int tag = addr_splitter.tag_bits.read();
-        int index = addr_splitter.index_bits.read();
-        int offset = addr_splitter.offset_bits.read();
-        wait(SC_ZERO_TIME);
+        int tag = addr_in.read().range(31, offset_bits + index_bits);
+        int index = addr_in.read().range(offset_bits + index_bits - 1, offset_bits);
+        int offset = addr_in.read().range(offset_bits - 1, 0);
 
         we_out.write(0);
 
@@ -83,9 +71,9 @@ struct Cache_Unit_DM : public sc_module {
             read_out[index].write(tag);
         }
 
-        wait(cachelatancy, SC_NS);
+        wait(cachelatency, SC_NS);
 
-        CACHE_LINE_DM current_line = cache_lines[index];
+        CACHE_LINE_DM<cacheline_size>* current_line = cache_lines[index];
         sc_vector<sc_uint<32>> cacheline = current_line.data_out;
         bool cache_hit = cache_hits[index];
 
@@ -103,7 +91,7 @@ struct Cache_Unit_DM : public sc_module {
                 line_vector[offset] = data_in.read();
                 current_line.update(tag, line_vector);
                 wait(SC_ZERO_TIME);
-                for(int i = 0;i < line_vector.size(), i++){
+                for(int i = 0;i < line_vector.size(); i++){
                     memline_out[i].write(line_vector[i]);
                 }
                 addr_out.write(addr_in.read());
@@ -112,18 +100,18 @@ struct Cache_Unit_DM : public sc_module {
             else{
                 addr_out.write(addr_in.read());
                 we_out.write(0);
-                wait(memorylatancy, SC_NS);
+                wait(memorylatency, SC_NS);
                 sc_uint<32> new_line[cacheline_size/4];
-                for(int i = 0;i < memline_in.size(), i++){
+                for(int i = 0;i < memline_in.size(); i++) {
                     new_line[i] = memline_in[i].read();
                 }
                 new_line[offset] = data_in.read();
-                for(int i = 0;i < line_vector.size(), i++){
+                for(int i = 0;i < line_vector.size(); i++){
                     memline_out[i].write(line_vector[i]);
                 }
-                old_tag = tag_in.read();
+
+                int old_tag = tags_in[index].read();
                 addr_out.write((old_tag<<offset_bits));
-                offset_out.write(offset);
                 we_out.write(1);
                 current_line.update(tag, new_line);
             }
@@ -135,10 +123,10 @@ struct Cache_Unit_DM : public sc_module {
             if(!cache_hit){
                 addr_out.write(addr_in.read());
                 we_out.write(0);
-                wait(memorylatancy, SC_NS);
+                wait(memorylatency, SC_NS);
                 data_out.write(memline_in[offset].read());
                 sc_uint<32> write_line[cacheline_size/4];
-                for(int i = 0;i < write_line.size(), i++){
+                for(int i = 0;i < write_line.size(); i++){
                     write_line[i] = memline_in[i].read();
                 }
                 cache_lines[index].update(tag, write_line);
@@ -148,6 +136,6 @@ struct Cache_Unit_DM : public sc_module {
         }
     }
 
-    SC_HAS_PROCESS(Cache_Unit_DM)
+    SC_HAS_PROCESS(Cache_Unit);
 };
 #endif // CACHE_UNIT_HPP

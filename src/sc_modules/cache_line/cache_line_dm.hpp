@@ -29,7 +29,7 @@ SC_MODULE(CACHE_LINE_DM) {
                 for(int i = 0; i < data_out.size(); i++){
                     data_out[i].write(data[i]);
                 }
-                hit.write(true)
+                hit.write(true);
             }
         }
         tag_out.write(tag);
@@ -51,7 +51,7 @@ SC_MODULE(CACHE_LINE_DM) {
     // Constructor
     SC_CTOR(CACHE_LINE_DM) : valid(false), tag(-1), data({}), data_out("data_out", cache_line_width / 4) {
         SC_METHOD(process);
-        sensitive << we << tag_in <<data_in;
+        sensitive << we << tag_in;
     }
 };
 
