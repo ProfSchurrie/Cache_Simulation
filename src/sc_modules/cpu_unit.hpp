@@ -17,12 +17,13 @@ SC_MODULE(CPU_unit) {
     // Process declaration
     void process() {
         while (true) {
-            wait(we_in.value_changed_event());
+            wait(we_in.value_changed_event()); // Wait for a change in 'we_in'
             address_out.write(address_in.read());
             data_out.write(data_in.read());
             we_out.write(we_in.read());
-            if (!we_in.read()) {
-                wait(read_result_in.value_changed_event());
+
+            if (!we_in.read()) { // If we_in is false (indicating read operation)
+                wait(read_result_in.value_changed_event()); // Wait for a change in 'read_result_in'
                 read_result_out.write(read_result_in.read());
             }
         }
@@ -30,8 +31,12 @@ SC_MODULE(CPU_unit) {
 
     // Constructor
     SC_CTOR(CPU_unit) {
-        SC_THREAD(process);
-        sensitive << we_in;
+        SC_THREAD(process); // Register the process with SC_THREAD
+        // Initialize outputs (optional but good practice)
+        address_out.initialize(0);
+        data_out.initialize(0);
+        we_out.initialize(false);
+        read_result_out.initialize(0);
     }
 };
 
