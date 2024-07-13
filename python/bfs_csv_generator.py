@@ -13,10 +13,14 @@ def create_matrix(node_amount, connection_probability):
 			cache_requests.append(["W", first_node * node_amount + second_node, matrix[first_node][second_node]])
 	return matrix
 
-def bfs(graph, start):
+def bfs(graph, start, node_amount):
+	# init visited -> size node_amount
+	for i in range(0, node_amount):
+		cache_requests.append(["W", node_amount * node_amount + i, 0])
 	visited = [False] * len(graph)
 	queue = collections.deque([start])
 	visited[start] = True
+	cache_requests.append(["W", node_amount * node_amount, 1])
 	connected_nodes = []
 
 	while queue:
@@ -35,9 +39,9 @@ def write_access_csv(access_array):
         writer = csv.writer(output_file)
         for access in sorted_accesses:
             writer.writerow([access[1], access[2], access[3]])
-
-matrix = create_matrix(10, 0.1)
+node_amount = 10
+matrix = create_matrix(node_amount, 0.1)
 for row in matrix:
 	print(row)
-# print(len(bfs(graph_test, 0)))
+print(len(bfs(matrix, 0, node_amount)))
 print(cache_requests)
