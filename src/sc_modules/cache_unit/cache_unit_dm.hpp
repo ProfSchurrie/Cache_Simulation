@@ -37,7 +37,6 @@ struct Cache_Unit_DM : public sc_module {
     sc_vector<sc_out<int>> read_out;
     sc_out<sc_uint<32>> addr_out;
     sc_out<sc_uint<1>> we_out;
-    sc_out<int> offset_out;
     sc_vector<sc_out<sc_uint<32>>> memline_out;
 
 
@@ -105,12 +104,10 @@ struct Cache_Unit_DM : public sc_module {
                     memline_out[i].write(line_vector[i]);
                 }
                 addr_out.write(addr_in.read());
-                offset_out.write(offset);
                 we_out.write(1);
             }
             else{
                 addr_out.write(addr_in.read());
-                offset_out.write(offset);
                 we_out.write(0);
                 wait(memorylatancy, SC_NS);
                 sc_uint<32> new_line[cacheline_size/4];
