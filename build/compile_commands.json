@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/s-ren/Documents/uni/gra/project/gra24cdaproject-g128/build",
+  "command": "/usr/bin/c++ -DSC_ALLOW_DEPRECATED_IEEE_API -I/usr/local/systemc/include -g -std=gnu++17 -o CMakeFiles/runTests.dir/tests/test_modules.cpp.o -c /home/s-ren/Documents/uni/gra/project/gra24cdaproject-g128/tests/test_modules.cpp",
+  "file": "/home/s-ren/Documents/uni/gra/project/gra24cdaproject-g128/tests/test_modules.cpp",
+  "output": "CMakeFiles/runTests.dir/tests/test_modules.cpp.o"
+}
+]
