@@ -55,7 +55,7 @@ struct Cache_Unit: public sc_module {
 
         cache_lines = new CACHE_LINE_DM<cacheline_size>*[cacheline_amount]; 
         for (int i = 0; i < cacheline_amount; ++i) {
-            std::string line_name = "cacheline " + std::to_string(i);
+            std::string line_name = "cacheline_" + std::to_string(i);
             cache_lines[i] = new CACHE_LINE_DM<cacheline_size>(sc_gen_unique_name(line_name.c_str()));
             cache_lines[i]->tag_in(tags_in_signal[i]);
             read_out[i](tags_in_signal[i]);
