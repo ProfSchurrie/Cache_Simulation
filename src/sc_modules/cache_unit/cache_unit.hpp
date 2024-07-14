@@ -45,27 +45,43 @@ struct Cache_Unit: public sc_module {
      storage(nullptr)
     {
 
+        sc_vector<sc_signal<int>> tags_in_signal("tags_in_signal", cacheline_amount);
+        sc_vector<sc_signal<bool>> hits_signal("hits_signal", cacheline_amount);
+        sc_vector<sc_signal<uint32_t>> tags_out_signal("tags_out_signal", cacheline_amount);
+        sc_signal<int> addr_signal;
+        sc_signal<bool> we_signal;
+        sc_vector<sc_signal<sc_uint<32>>> memline_in_signal("memline_in_signal", cacheline_size/4);
+        sc_vector<sc_signal<sc_uint<32>>> memline_out_signal("memline_out_signal", cacheline_size/4);
+
         cache_lines = new CACHE_LINE_DM<cacheline_size>*[cacheline_amount]; 
         for (int i = 0; i < cacheline_amount; ++i) {
             std::string line_name = "cacheline " + std::to_string(i);
             cache_lines[i] = new CACHE_LINE_DM<cacheline_size>(sc_gen_unique_name(line_name.c_str()));
-            cache_lines[i]->tag_in(read_out[i]);
-            cache_hits[i](cache_lines[i]->hit);
-            tags_in[i](cache_lines[i]->tag_out);
+            cache_lines[i]->tag_in(tags_in_signal[i]);
+            read_out[i](tags_in_signal[i]);
+            cache_hits[i](hits_signal[i]);
+            cache_lines[i]->hit(hits_signal[i]);
+            tags_in[i](tags_out_signal[i]);
+            cache_lines[i]->tag_out(tags_out_signal[i]);
+
         }
         storage = new STORAGE<32, cacheline_size>("storage");
-        storage->address_in(addr_out);
-        storage->we(we_out);
-        for(int i = 0;i < memline_out.size(); i++){
-            storage->data[i](memline_out[i]);
-            memline_in[i](storage->result[i]);
+        storage->address_in(addr_signal);
+        addr_out(addr_signal);
+        storage->we(we_signal);
+        we_out(we_signal);
+        for(int i = 0;i < storage->result.size(); i++){
+            std::cout << "binding memline: " << i << std::endl;
+            storage->data[i](memline_out_signal[i]);
+            memline_out[i](memline_out_signal[i]);
+            memline_in[i](memline_in_signal[i]);
+            storage->result[i](memline_in_signal[i]);
         }
 
 
         
         SC_METHOD(process);
         sensitive << we_in << addr_in << data_in;
-        cout << "Test2";
     }
 
     ~Cache_Unit() {
@@ -93,19 +109,15 @@ struct Cache_Unit: public sc_module {
         wait(SC_ZERO_TIME);
 
         CACHE_LINE_DM<cacheline_size>* current_line = cache_lines[index];
-        sc_vector<sc_uint<32>> cacheline = current_line->data_out;
+        uint32_t line_vector[cacheline_size/4];
+        for(int i = 0;i < sizeof(line_vector); i++){
+            line_vector[i] = current_line->data_out[i].read();
+        }
         bool cache_hit = cache_hits[index];
 
         if (we_in.read()) {
             //WRITER
             //Select cache_line & get data
-
-            sc_uint<32> line_vector[cacheline_size/4];
-
-            for(int i = 0;i < cacheline.size(); i++){
-                line_vector[i] = cacheline[i];
-            }
-
             if(cache_hit){
                 line_vector[offset] = data_in.read();
                 current_line->update(tag, line_vector);
@@ -120,7 +132,7 @@ struct Cache_Unit: public sc_module {
                 addr_out.write(addr_in.read());
                 we_out.write(0);
                 wait(SC_ZERO_TIME);
-                sc_uint<32> new_line[cacheline_size/4];
+                uint32_t new_line[cacheline_size/4];
                 for(int i = 0;i < memline_in.size(); i++) {
                     new_line[i] = memline_in[i].read();
                 }
@@ -144,13 +156,13 @@ struct Cache_Unit: public sc_module {
                 we_out.write(0);
                 wait(SC_ZERO_TIME);
                 data_out.write(memline_in[offset].read());
-                sc_uint<32> write_line[cacheline_size/4];
+                uint32_t write_line[cacheline_size/4];
                 for(int i = 0;i < sizeof(write_line); i++){
                     write_line[i] = memline_in[i].read();
                 }
                 cache_lines[index]->update(tag, write_line);
             } else{
-                data_out.write(cacheline[offset]);
+                data_out.write(line_vector[offset]);
             }
         }
     }

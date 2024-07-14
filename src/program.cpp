@@ -3,36 +3,56 @@
 #include "sc_modules/cache_unit/cache_unit.hpp"
 #include "project.hpp"
 
-void run_simulation(int cycles ,
-int directMapped ,
-unsigned cacheLines ,
-unsigned cacheLineSize ,
-unsigned cacheLatency ,
-unsigned memoryLatency ,
-size_t numRequests ,
-struct Request requests [] ,
-const char * tracefile) {
+void run_simulation(int cycles,
+                    int directMapped,
+                    unsigned cacheLines,
+                    unsigned cacheLineSize,
+                    unsigned cacheLatency,
+                    unsigned memoryLatency,
+                    size_t numRequests,
+                    struct Request requests[],
+                    const char *tracefile) {
+    // Create and configure simulation units
     CPU_unit cpu("cpu");
     Cache_Unit<4> cache_unit("cache_unit", cacheLines, memoryLatency, cacheLatency, log2(cacheLineSize / 4), log2(cacheLines));
-    cache_unit.we_in(cpu.we_out);
-    cache_unit.addr_in(cpu.address_out);
-    cache_unit.data_in(cpu.data_out);
-    cpu.read_result_in(cache_unit.data_out);
+
+    // Declare signals
     sc_signal<sc_uint<32>> addr;
     sc_signal<sc_uint<32>> data;
     sc_signal<bool> we;
-    for(int i = 0; i < numRequests; i++){
-        std::cout << "request: " << requests[i].we << " addr: " << requests[i].addr << " data: " << requests[i].data;
+
+    // Bind signals to units
+    cpu.address_out(addr);
+    cpu.data_out(data);
+    cpu.we_out(we);
+
+    cache_unit.addr_in(addr);
+    cache_unit.data_in(data);
+    cache_unit.we_in(we);
+    cpu.read_result_in(cache_unit.data_out);
+
+    // Start the simulation
+    sc_start(SC_ZERO_TIME); // Initialize the simulation kernel
+
+    for (int i = 0; i < numRequests; i++) {
+        std::cout << "request: " << requests[i].we << " addr: " << requests[i].addr << " data: " << requests[i].data << std::endl;
+
+        // Write to signals
         addr.write(requests[i].addr);
         data.write(requests[i].data);
         we.write(requests[i].we);
-        wait(SC_ZERO_TIME);
-        if(!requests[i].we){
-            std::cout << "read result: " << cpu.read_result_out.read();
+
+        // Run the simulation for one cycle or an appropriate time step
+        sc_start(1, SC_NS); // Adjust time unit as needed
+
+        if (!requests[i].we) {
+            std::cout << "read result: " << cpu.read_result_out.read() << std::endl;
         }
     }
-}
 
+    // Finalize simulation
+    sc_stop();
+}
 // sc_main function
 int sc_main(int argc, char* argv[]) {
     Request requests[50] = {
@@ -86,5 +106,6 @@ int sc_main(int argc, char* argv[]) {
         {0x10BC, 0xCCCC, 1},
         {0x10C0, 0xDDDD, 0}
     };
+    run_simulation(100,1,8,4,20,100,50,requests,nullptr);
     return 0;
 }
