@@ -2,38 +2,59 @@
 #define CPU_UNIT_HPP
 
 #include <systemc.h>
+#include "../project.hpp"
+#include "./cache_unit/cache_unit.hpp"
 
-SC_MODULE(CPU_unit) {
-    // Ports
-    sc_in<sc_uint<32>> address_in;
-    sc_in<sc_uint<32>> data_in;
-    sc_in<bool> we_in;
-    sc_in<sc_uint<32>> read_result_in;
-    sc_out<sc_uint<32>> address_out;
-    sc_out<sc_uint<32>> data_out;
-    sc_out<bool> we_out;
-    sc_out<sc_uint<32>> read_result_out;
+template <int cacheLineSize>
+SC_MODULE(CPU_UNIT) {
+    sc_in<bool> clk;
 
-    // Process declaration
-    void process() {
-        while (true) {
-            wait(we_in.value_changed_event()); // Wait for a change in 'we_in'
-            address_out.write(address_in.read());
-            data_out.write(data_in.read());
-            we_out.write(we_in.read());
+    sc_signal<sc_dt::sc_uint<32>> address, data_in, data_out;
+    sc_signal<bool> we;
 
-            if (!we_in.read()) { // If we_in is false (indicating read operation)
-                wait(read_result_in.value_changed_event()); // Wait for a change in 'read_result_in'
-                read_result_out.write(read_result_in.read());
-            }
-        }
+    int cycles;
+    bool isDirectMapped;
+    int cacheLines;
+    int cacheLatency;
+    int memoryLatency;
+    size_t numRequests;
+    Request *requests;
+    Cache_Unit<cacheLineSize> *cache_unit;
+
+    SC_CTOR(CPU_UNIT);
+
+    CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLatency, int memoryLatency,
+             size_t numRequests, Request *requests) :
+        sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines),
+        cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests) {
+        int offset_bits = log2(cacheLineSize);
+        int index_bits = log2(cacheLines);
+        cache_unit = new Cache_Unit<cacheLineSize>("cache_unit", cacheLines, memoryLatency, cacheLatency, offset_bits,
+                                                   index_bits);
+
+        cache_unit->addr_in.bind(address);
+        cache_unit->data_in.bind(data_in);
+        cache_unit->data_out.bind(data_out);
+        cache_unit->we_in.bind(we);
+
+        SC_THREAD(update);
+        sensitive << clk.pos();
     }
 
-    SC_HAS_PROCESS(CPU_unit);
+    void update() {
+        for (int i = 0; i < numRequests; ++i) {
+            std::cout << "Processing address: " << requests[i].addr << std::endl;
+            we.write(requests[i].we);
+            address = requests[i].addr;
+            if (requests[i].we) {
+                data_in = requests[i].data;
+            }
 
-    CPU_unit(sc_module_name name): sc_module(name)
-    {
-        SC_THREAD(process);
+            wait(SC_ZERO_TIME);
+
+            std::cout << "Result: " << data_out << std::endl;
+            wait();
+        }
     }
 };
 
