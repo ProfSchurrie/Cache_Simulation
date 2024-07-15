@@ -117,7 +117,6 @@ struct Cache_Unit : public sc_module {
                     we_out.write(1);
                     wait(SC_ZERO_TIME);
                 } else {
-                    int a = addr_in.read();
                     addr_out.write(addr_in.read());
                     we_out.write(0);
                     wait(SC_ZERO_TIME);
