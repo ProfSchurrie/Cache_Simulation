@@ -14,6 +14,7 @@ struct Cache_Unit : public sc_module {
     unsigned cachelatency;
     int offset_bits;
     int index_bits;
+    bool isDirectMapped;
 
     // Modules
     CACHE_LINE_DM<cacheline_size> **cache_lines;
@@ -36,12 +37,12 @@ struct Cache_Unit : public sc_module {
     sc_vector<sc_vector<sc_signal<sc_dt::sc_uint<32>>>> cache_data_out;
 
     Cache_Unit(sc_module_name name, int cacheline_amount, unsigned memorylatency, unsigned cachelatency,
-               int offset_bits, int index_bits) :
+               int offset_bits, int index_bits, bool isDirectMapped) :
         sc_module(name), cacheline_amount(cacheline_amount), memorylatency(memorylatency), cachelatency(cachelatency),
         offset_bits(offset_bits), index_bits(index_bits), cache_hits("cache_hits", cacheline_amount),
         tags_in("tags_in", cacheline_amount), memline_in("memline_in", cacheline_size / 4),
         read_out("read_out", cacheline_amount), memline_out("memline_out", cacheline_size / 4), cache_lines(nullptr),
-        storage(nullptr), cache_data_out("cache_data_out", cacheline_amount) {
+        storage(nullptr), cache_data_out("cache_data_out", cacheline_amount), isDirectMapped(isDirectMapped) {
         for (int i = 0; i < cacheline_amount; ++i) {
             cache_data_out[i].init(cacheline_size / 4);
         }
@@ -84,7 +85,13 @@ struct Cache_Unit : public sc_module {
     void process() {
         while (true) {
             wait();
-            int tag = addr_in.read().range(31, offset_bits + index_bits);
+            // Index bits only respected when direct mapped
+            if (isDirectMapped) {
+                int tag = addr_in.read().range(31, offset_bits + index_bits);
+
+            } else {
+                int tag = addr_in.read().range(31, offset_bits);
+            }
             int index = addr_in.read().range(offset_bits + index_bits - 1, offset_bits);
             int offset = addr_in.read().range(offset_bits - 1, 0);
 
