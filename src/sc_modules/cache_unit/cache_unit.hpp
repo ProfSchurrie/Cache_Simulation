@@ -8,9 +8,9 @@
 #include "../../LRUQueue.hpp"
 using namespace sc_core;
 
-template <int cacheline_size>
 struct Cache_Unit : public sc_module {
     int cacheline_amount;
+    int cacheline_size;
     unsigned memorylatency;
     unsigned cachelatency;
     int offset_bits;
@@ -28,6 +28,7 @@ struct Cache_Unit : public sc_module {
     sc_in<bool> we_in;
     sc_in<sc_dt::sc_uint<32>> addr_in;
     sc_in<sc_dt::sc_uint<32>> data_in;
+    sc_vector<sc_signal<bool>> cache_hits;
     sc_vector<sc_signal<bool>> cache_hits;
     sc_vector<sc_signal<uint32_t>> tags_in;
     sc_vector<sc_signal<sc_dt::sc_uint<32>>> memline_in;
@@ -74,7 +75,11 @@ struct Cache_Unit : public sc_module {
             storage->result[i](memline_in[i]);
         }
 
+        //Prefill LRUQueue with all cachelines -> empty = available
         lru_queue = new LRUQueue(cacheline_amount);
+        for (int i = 0; i < cacheline_amount; i++) {
+            lru_queue->access(i, 0);
+        }
 
         SC_THREAD(process);
         sensitive << we_in << addr_in << data_in;
@@ -162,7 +167,8 @@ struct Cache_Unit : public sc_module {
                 if(hit_index != -1){
                     index = hit_index;
                 } else{
-                    index = lru_queue.getIndexToWriteTo();
+                    index = lru_queue->getIndexToWriteTo();
+
                 }
                 //Todo: Implement clocktick instead of placeholder
                 lru_queue.access(index, 1337);

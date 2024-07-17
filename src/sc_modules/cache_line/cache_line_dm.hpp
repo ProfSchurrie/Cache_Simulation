@@ -13,18 +13,18 @@ SC_MODULE(CACHE_LINE_DM) {
 
     // Output
     sc_out<bool> hit;
-    sc_out<bool> valid;
+    // sc_out<bool> valid; valid flag out-of-scope for task
     sc_vector<sc_out<sc_dt::sc_uint<32>>> data_out;
     sc_out<uint32_t> tag_out;
 
-    bool valid;
+    // bool valid;
     uint32_t tag;
     uint32_t data[cache_line_width / 4];
 
     // Process method
     void process() {
         std::cout << "recieved tag: " << std::hex << tag_in.read() << std::endl;
-        if (valid && tag == tag_in.read()) {
+        if (tag == tag_in.read()) {
             for (int i = 0; i < data_out.size(); i++) {
                 data_out[i].write(data[i]);
             }
@@ -50,12 +50,12 @@ SC_MODULE(CACHE_LINE_DM) {
         }
     }
 
-    void set_valid(bool v) { valid = v; }
+    //void set_valid(bool v) { valid = v; }
 
     SC_HAS_PROCESS(CACHE_LINE_DM);
 
     CACHE_LINE_DM(sc_module_name name) :
-        sc_module(name), valid(false), tag(-1), data{}, data_out("data_out", cache_line_width / 4) {
+        sc_module(name), tag(-1), data{}, data_out("data_out", cache_line_width / 4) {
 
         SC_METHOD(process);
         sensitive << tag_in;

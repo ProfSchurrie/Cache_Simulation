@@ -5,7 +5,7 @@
 #include "../project.hpp"
 #include "./cache_unit/cache_unit.hpp"
 
-template <int cacheLineSize>
+//template <int cacheLineSize>
 SC_MODULE(CPU_UNIT) {
     sc_in<bool> clk;
 
@@ -17,15 +17,16 @@ SC_MODULE(CPU_UNIT) {
     int cacheLines;
     int cacheLatency;
     int memoryLatency;
+    int cacheLineSize;
     size_t numRequests;
     Request *requests;
     Cache_Unit<cacheLineSize> *cache_unit;
 
     SC_CTOR(CPU_UNIT);
 
-    CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLatency, int memoryLatency,
+    CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLineSize, int cacheLatency, int memoryLatency,
              size_t numRequests, Request *requests) :
-        sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines),
+        sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines), cacheLineSize(cacheLineSize),
         cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests) {
         int offset_bits = log2(cacheLineSize);
         int index_bits = log2(cacheLines);
