@@ -18,23 +18,18 @@ SC_MODULE(STORAGE) {
 
     std::unordered_map<int, sc_dt::sc_uint<dataWidth>> storage;
 
-    SC_CTOR(STORAGE) : data("data", cacheline_width / 4), result("result", cacheline_width / 4) {
+    SC_HAS_PROCESS(STORAGE);
+
+    STORAGE(sc_module_name name, int cache_line_width) : cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {
         SC_METHOD(update);
         sensitive << we << address_in;
-    }
-
-    Cache_Unit(sc_module_name name, int cacheline_size) :
-        sc_module(name), cacheline_size(cacheline_size) {
-
-        SC_THREAD(update);
-        sensitive << data << address_in << we;
     }
 
     void update() {
         int offsetBits = log2(cacheline_size/4);
         unsigned int mask = ~((1 << offsetBits) - 1);
         int address = address_in.read() & mask;
-        std::cout << "recieved we: " << we.read() << "addr: " << std::hex << address << std::endl;
+        std::cout << "recieved we: " << we.read() << " addr: " << std::hex << address << std::endl;
         std::cout << "line:" << std::endl;
         for(int i = 0; i < data.size(); i++){
             std::cout << std::hex << data[i].read() << " ";

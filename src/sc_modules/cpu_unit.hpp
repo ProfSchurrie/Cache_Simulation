@@ -20,7 +20,7 @@ SC_MODULE(CPU_UNIT) {
     int cacheLineSize;
     size_t numRequests;
     Request *requests;
-    Cache_Unit<cacheLineSize> *cache_unit;
+    Cache_Unit *cache_unit;
 
     SC_CTOR(CPU_UNIT);
 
@@ -30,7 +30,7 @@ SC_MODULE(CPU_UNIT) {
         cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests) {
         int offset_bits = log2(cacheLineSize);
         int index_bits = log2(cacheLines);
-        cache_unit = new Cache_Unit<cacheLineSize>("cache_unit", cacheLines, memoryLatency, cacheLatency, offset_bits,
+        cache_unit = new Cache_Unit("cache_unit",cacheLineSize, cacheLines, memoryLatency, cacheLatency, offset_bits,
                                                    index_bits, isDirectMapped);
 
         cache_unit->addr_in.bind(address);

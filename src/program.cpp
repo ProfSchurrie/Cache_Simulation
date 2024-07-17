@@ -17,15 +17,15 @@ void run_simulation_with_template(int cycles, int directMapped, unsigned cacheLi
 void run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize, unsigned cacheLatency,
                     unsigned memoryLatency, size_t numRequests, struct Request requests[], const char *tracefile) {
     // TODO: Replace 32 with cacheLineSize
-    run_simulation_with_template(cycles, directMapped, cacheLines, cacheLatency, memoryLatency, numRequests,
+    run_simulation_with_template(cycles, directMapped, cacheLines,cacheLineSize, cacheLatency, memoryLatency, numRequests,
                                      requests, tracefile);
 }
 
 int sc_main(int argc, char *argv[]) {
     Request requests[3] = {
-        {0x000, 0xAAAA, 1},
+        {0x1009, 0xAAAA, 1},
         {0x004, 0xBBBB, 1},
-        {0x000, 0xCCCC, 0},
+        {0x1009, 0xCCCC, 0},
     };
     run_simulation(100, 1, 8, 4, 20, 100, 3, requests, nullptr);
 
