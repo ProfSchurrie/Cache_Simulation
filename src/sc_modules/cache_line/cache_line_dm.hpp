@@ -13,6 +13,7 @@ SC_MODULE(CACHE_LINE_DM) {
 
     // Output
     sc_out<bool> hit;
+    sc_out<bool> valid;
     sc_vector<sc_out<sc_dt::sc_uint<32>>> data_out;
     sc_out<uint32_t> tag_out;
 
