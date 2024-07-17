@@ -17,32 +17,36 @@ SC_MODULE(STORAGE) {
     std::unordered_map<int, sc_dt::sc_uint<dataWidth>> storage;
 
     SC_CTOR(STORAGE) : data("data", cacheline_width / 4), result("result", cacheline_width / 4) {
-        SC_THREAD(update);
+        SC_METHOD(update);
         sensitive << we << address_in;
     }
 
     void update() {
-        while (true) {
-            wait();
-            int address = address_in.read() & 0xfffffffc;
-            std::cout << "Storage: " << address << std::endl;
+        int offsetBits = log2(cacheline_width/4);
+        unsigned int mask = ~((1 << offsetBits) - 1);
+        int address = address_in.read() & mask;
+        std::cout << "recieved we: " << we.read() << "addr: " << std::hex << address << std::endl;
+        std::cout << "line:" << std::endl;
+        for(int i = 0; i < data.size(); i++){
+            std::cout << std::hex << data[i].read() << " ";
+        }
+        std::cout << std::endl;
 
-            if (we) {
+        if (we) {
+            for (int i = 0; i < cacheline_width / 4; i++) {
+                storage[address + i] = data[i].read();
+            }
+        } else {
+            if (storage.find(address) == storage.end()) {
+                // Alternatively set result to a default value - e.g. -1
+                // throw std::invalid_argument("Accessing unwritten address.");
                 for (int i = 0; i < cacheline_width / 4; i++) {
-                    storage[address + i] = data[i].read();
+                    result[i].write(0x0);
                 }
-            } else {
-                if (storage.find(address + cacheline_width / 4) == storage.end()) {
-                    // Alternatively set result to a default value - e.g. -1
-                    // throw std::invalid_argument("Accessing unwritten address.");
-                    for (int i = 0; i < cacheline_width / 4; i++) {
-                        result[i].write(0x0);
-                    }
-                    return;
-                }
-                for (int i = 0; i < cacheline_width / 4; i++) {
-                    result[i].write(storage[address + i]);
-                }
+                return;
+            }
+            for (int i = 0; i < cacheline_width / 4; i++) {
+                result[i].write(storage[address + i]);
             }
         }
     }

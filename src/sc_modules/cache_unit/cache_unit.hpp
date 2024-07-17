@@ -5,7 +5,7 @@
 #include <systemc.h>
 #include "../cache_line/cache_line_dm.hpp"
 #include "../storage.hpp"
-#include "../LRUQueue.hpp"
+#include "../../LRUQueue.hpp"
 using namespace sc_core;
 
 template <int cacheline_size>
@@ -88,85 +88,66 @@ struct Cache_Unit : public sc_module {
         delete storage;
     }
 
+    uint32_t* read_from_cacheline(int index, int tag){
+        std::cout << "reading: " << i << "with tag: "<< std::hex << tag << "from cache" << std::endl;
+        if (index < read_out.size()) {
+            read_out[index].write(tag);
+        } else {
+            throw std::runtime_error("index out of bounds");
+        }
+        wait(SC_ZERO_TIME);
+
+        //Select cacheline at index and retrieve if cache_hit occured
+        CACHE_LINE_DM<cacheline_size> *current_line = cache_lines[index];
+        uint32_t line_vector[cacheline_size / 4];
+        for (int i = 0; i < cacheline_size / 4; i++) {
+            line_vector[i] = cache_data_out[index][i].read();
+        }
+        return line_vector;
+    }
+
+    void write_to_cachline(int index, uint32_t* new_line){
+        std::cout << "writing: " << index << "to cache" << std::endl;
+        printCacheLineArr(new_line);
+        CACHE_LINE_DM<cacheline_size> *current_line = cache_lines[index];
+        current_line->update(tag, new_line);
+    }
+
+    void write_to_mem(uint32_t addr, uint32_t* line){
+        std::cout << "writing: " << std::hex << addr << "to mem" << std::endl;
+        printCacheLineArr(line);
+        for (int i = 0; i < cacheline_size / 4; i++) {
+            memline_out[i].write(line[i]);
+        }
+        addr_out.write(addr);
+        we_out.write(1);
+        wait(SC_ZERO_TIME);
+    }
+
+    uint32_t* read_from_mem(uint32_t addr){
+        std::cout << "reading: " << std::hex << addr << "from mem" << std::endl;
+        addr_out.write(addr);
+        we_out.write(0);
+        wait(SC_ZERO_TIME);
+        uint32_t line[cacheline_size / 4];
+        for (int i = 0; i < cacheline_size / 4; i++) {
+            line[i] = memline_in[i].read();
+        }
+        return line;
+    }
+
     void process() {
         while (true) {
             //Redundant setup for DM & FA
             wait();
             int offset = addr_in.read().range(offset_bits - 1, 0);
-            //for (unsigned i = 0; i < read_out.size(); ++i) {
-            //    read_out[i].write(0);
-            //}
-
-
-            //Implementation specific parts
-            if (isDirectMapped) {
-                //DIRECT-MAPPED
-                int tag = addr_in.read().range(31, offset_bits + index_bits);
-                int index = addr_in.read().range(offset_bits + index_bits - 1, offset_bits);
-                if (index < read_out.size()) {
-                    read_out[index].write(tag);
-                }
-                wait(SC_ZERO_TIME);
-
-                //Select cacheline at index and retrieve if cache_hit occured
-                CACHE_LINE_DM<cacheline_size> *current_line = cache_lines[index];
-                uint32_t line_vector[cacheline_size / 4];
-                for (int i = 0; i < cacheline_size / 4; i++) {
-                    line_vector[i] = cache_data_out[index][i].read();
-                }
-                bool cache_hit = cache_hits[index];
-
-                if (we_in.read()) {
-                    //WRITE operation
-                    if (cache_hit) {
-                        line_vector[offset] = data_in.read();
-                        current_line->update(tag, line_vector);
-                        wait(SC_ZERO_TIME);
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            memline_out[i].write(line_vector[i]);
-                        }
-                        addr_out.write(addr_in.read());
-                        we_out.write(1);
-                        wait(SC_ZERO_TIME);
-                    } else {
-                        addr_out.write(addr_in.read());
-                        we_out.write(0);
-                        wait(SC_ZERO_TIME);
-                        uint32_t new_line[cacheline_size / 4];
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            new_line[i] = memline_in[i].read();
-                        }
-                        new_line[offset] = data_in.read();
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            memline_out[i].write(line_vector[i]);
-                        }
-
-                        int old_tag = tags_in[index].read();
-                        addr_out.write((old_tag << offset_bits));
-                        we_out.write(1);
-                        wait(SC_ZERO_TIME);
-                        current_line->update(tag, new_line);
-                    }
-                } else {
-                    //READ operation
-                    if (!cache_hit) {
-                        addr_out.write(addr_in.read());
-                        we_out.write(0);
-                        wait(SC_ZERO_TIME);
-                        data_out.write(memline_in[offset].read());
-                        uint32_t write_line[cacheline_size / 4];
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            write_line[i] = memline_in[i].read();
-                        }
-                        cache_lines[index]->update(tag, write_line);
-                    } else {
-                        data_out.write(line_vector[offset]);
-                    }
-                }
-            } else {
-                // FULLY-ASSOCIATIVE
-                //Check if tag is already present in Cache
-                int tag = addr_in.read().range(31, offset_bits);
+            int tag = 0;
+            int index = 0;
+            if(isDirectMapped){
+                tag = addr_in.read().range(31, offset_bits + index_bits);
+                index = addr_in.read().range(offset_bits + index_bits - 1, offset_bits)
+            } else{
+                tag = addr_in.read().range(31, offset_bits);
                 for (unsigned i = 0; i < read_out.size(); ++i) {
                     read_out[i].write(tag);
                 }
@@ -178,92 +159,164 @@ struct Cache_Unit : public sc_module {
                         break;
                     }
                 }
-
-                if (we_in.read()) {
-                    //WRITE operation
-                    if (hit_index != -1) {
-                        CACHE_LINE_DM<cacheline_size> *current_line = cache_lines[hit_index];
-                        uint32_t line_vector[cacheline_size / 4];
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            line_vector[i] = cache_data_out[hit_index][i].read();
-                        }
-                        line_vector[offset] = data_in.read();
-                        current_line->update(tag, line_vector);
-                        wait(SC_ZERO_TIME);
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            memline_out[i].write(line_vector[i]);
-                        }
-                        addr_out.write(addr_in.read());
-                        we_out.write(1);
-                        wait(SC_ZERO_TIME);
-                        //Todo: Implement clocktick instead of placeholder
-                        lru_queue.access(hit_index, 1337);
-                    } else {
-                        addr_out.write(addr_in.read());
-                        we_out.write(0);
-                        wait(SC_ZERO_TIME);
-                        uint32_t new_line[cacheline_size / 4];
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            new_line[i] = memline_in[i].read();
-                        }
-                        new_line[offset] = data_in.read();
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            memline_out[i].write(line_vector[i]);
-                        }
-                        // Update in cache -> search for valid = false -> else use LRU
-                        //Todo: Implement caches_valid vector for valid flag of cache_line
-                        int replacement_index = -1
-                                                for (unsigned i = 0; i < read_out.size(); ++i) {
-                            if (!caches_valid[i]) {
-                                replacement_index = i;
-                                break;
-                            }
-                        }
-                        if (replacement_index == -1) {
-                            replacement_index = lru_queue.getIndexToWriteTo();
-                        }
-                        addr_out.write((old_tag << offset_bits));
-                        we_out.write(1);
-                        wait(SC_ZERO_TIME);
-                        cache_lines[replacement_index]->update(tag, new_line);
-                        //Todo: Implement clocktick instead of placeholder
-                        lru_queue.access(replacement_index, 1337);
-                    }
-                } else {
-                    //READ operation
-                    if (hit_index != -1) {
-                        data_out.write(cache_data_out[hit_index][offset].read());
-                        //Todo: Implement clocktick instead of placeholder
-                        lru_queue.access(hit_index, 1337);
-                    } else {
-                        //Todo: Same method as DM-Read -> build function
-                        addr_out.write(addr_in.read());
-                        we_out.write(0);
-                        wait(SC_ZERO_TIME);
-                        data_out.write(memline_in[offset].read());
-                        uint32_t write_line[cacheline_size / 4];
-                        for (int i = 0; i < cacheline_size / 4; i++) {
-                            write_line[i] = memline_in[i].read();
-                        }
-                        // Update in cache -> search for valid = false -> else use LRU
-                        //Todo: Implement caches_valid vector for valid flag of cache_line
-                        int replacement_index = -1
-                                                for (unsigned i = 0; i < read_out.size(); ++i) {
-                            if (!caches_valid[i]) {
-                                replacement_index = i;
-                                break;
-                            }
-                        }
-                        if (replacement_index == -1) {
-                            replacement_index = lru_queue.getIndexToWriteTo();
-                        }
-                        cache_lines[replacement_index]->update(tag, write_line);
-                        //Todo: Implement clocktick instead of placeholder
-                        lru_queue.access(replacement_index, 1337);
-                    }
+                if(hit_index != -1){
+                    index = hit_index;
+                } else{
+                    index = lru_queue.getIndexToWriteTo();
                 }
+                //Todo: Implement clocktick instead of placeholder
+                lru_queue.access(index, 1337);
             }
+
+            uint32_t* line_vector = read_from_cacheline(index, tag);
+            bool cache_hit = cache_hits[index];
+
+            if (we_in.read()) {
+                //WRITE operation
+                if(!cache_hit){
+                    line_vector = read_from_mem(addr_in.read()); // read line to edit from mem
+                }
+                line_vector[offset] = data_in.read(); // write change to array
+                write_to_cachline(index, line_vector); // write changed array back to cachline
+                write_to_mem(addr_in.read(), line_vector); // write cachline back to mem
+            } else {
+                //READ operation
+                if(!cache_hit){
+                    line_vector = read_from_mem(addr_in.read()); // read line from mem
+                    write_to_cachline(index, line_vector); // write line from mem to cache
+                }
+                data_out.write(line_vector[offset]);
+            }
+
+
+            // //Implementation specific parts
+            // if (isDirectMapped) {
+            //     //DIRECT-MAPPED
+            //     int tag = addr_in.read().range(31, offset_bits + index_bits);
+            //     int index = addr_in.read().range(offset_bits + index_bits - 1, offset_bits);
+            //     uint32_t* line_vector = read_from_cacheline(index);
+            //     bool cache_hit = cache_hits[index];
+
+            //     if (we_in.read()) {
+            //         //WRITE operation
+            //         if(!cache_hit){
+            //             line_vector = read_from_mem(addr_in.read()); // read line to edit from mem
+            //         }
+            //         line_vector[offset] = data_in.read(); // write change to array
+            //         write_to_cachline(index, line_vector); // write changed array back to cachline
+            //         write_to_mem(addr_in.read(), line_vector); // write cachline back to mem
+            //     } else {
+            //         //READ operation
+            //         if(!cache_hit){
+            //             line_vector = read_from_mem(addr_in.read()); // read line from mem
+            //             write_to_cachline(index, line_vector); // write line from mem to cache
+            //         }
+            //         data_out.write(line_vector[offset]);
+            //     }
+            // } else {
+            //     // FULLY-ASSOCIATIVE
+            //     //Check if tag is already present in Cache
+            //     int tag = addr_in.read().range(31, offset_bits);
+            //     for (unsigned i = 0; i < read_out.size(); ++i) {
+            //         read_out[i].write(tag);
+            //     }
+            //     //Indicates index of line with hit -> -1 if no hit occurred
+            //     int hit_index = -1;
+            //     for (unsigned i = 0; i < read_out.size(); ++i) {
+            //         if (cache_hits[i]) {
+            //             hit_index = i;
+            //             break;
+            //         }
+            //     }
+
+            //     if (we_in.read()) {
+            //         //WRITE operation
+            //         if (hit_index != -1) {
+            //             uint32_t* line_vector = read_from_cacheline(hit_index); // read line to edit from cache
+            //             line_vector[offset] = data_in.read(); // write change to array
+            //             write_to_cachline(hit_index, line_vector); // write changed array back to cachline
+            //             for (int i = 0; i < cacheline_size / 4; i++) {
+            //                 memline_out[i].write(line_vector[i]);
+            //             }
+            //             addr_out.write(addr_in.read());
+            //             we_out.write(1);
+            //             wait(SC_ZERO_TIME);
+            //             //Todo: Implement clocktick instead of placeholder
+            //             lru_queue.access(hit_index, 1337);
+            //         } else {
+            //             addr_out.write(addr_in.read());
+            //             we_out.write(0);
+            //             wait(SC_ZERO_TIME);
+            //             uint32_t new_line[cacheline_size / 4];
+            //             for (int i = 0; i < cacheline_size / 4; i++) {
+            //                 new_line[i] = memline_in[i].read();
+            //             }
+            //             new_line[offset] = data_in.read();
+            //             for (int i = 0; i < cacheline_size / 4; i++) {
+            //                 memline_out[i].write(line_vector[i]);
+            //             }
+            //             // Update in cache -> search for valid = false -> else use LRU
+            //             //Todo: Implement caches_valid vector for valid flag of cache_line
+            //             int replacement_index = -1
+            //                                     for (unsigned i = 0; i < read_out.size(); ++i) {
+            //                 if (!caches_valid[i]) {
+            //                     replacement_index = i;
+            //                     break;
+            //                 }
+            //             }
+            //             if (replacement_index == -1) {
+            //                 replacement_index = lru_queue.getIndexToWriteTo();
+            //             }
+            //             addr_out.write((old_tag << offset_bits));
+            //             we_out.write(1);
+            //             wait(SC_ZERO_TIME);
+            //             cache_lines[replacement_index]->update(tag, new_line);
+            //             //Todo: Implement clocktick instead of placeholder
+            //             lru_queue.access(replacement_index, 1337);
+            //         }
+            //     } else {
+            //         //READ operation
+            //         if (hit_index != -1) {
+            //             data_out.write(cache_data_out[hit_index][offset].read());
+            //             //Todo: Implement clocktick instead of placeholder
+            //             lru_queue.access(hit_index, 1337);
+            //         } else {
+            //             //Todo: Same method as DM-Read -> build function
+            //             addr_out.write(addr_in.read());
+            //             we_out.write(0);
+            //             wait(SC_ZERO_TIME);
+            //             data_out.write(memline_in[offset].read());
+            //             uint32_t write_line[cacheline_size / 4];
+            //             for (int i = 0; i < cacheline_size / 4; i++) {
+            //                 write_line[i] = memline_in[i].read();
+            //             }
+            //             // Update in cache -> search for valid = false -> else use LRU
+            //             //Todo: Implement caches_valid vector for valid flag of cache_line
+            //             int replacement_index = -1
+            //                                     for (unsigned i = 0; i < read_out.size(); ++i) {
+            //                 if (!caches_valid[i]) {
+            //                     replacement_index = i;
+            //                     break;
+            //                 }
+            //             }
+            //             if (replacement_index == -1) {
+            //                 replacement_index = lru_queue.getIndexToWriteTo();
+            //             }
+            //             cache_lines[replacement_index]->update(tag, write_line);
+            //             //Todo: Implement clocktick instead of placeholder
+            //             lru_queue.access(replacement_index, 1337);
+            //         }
+            //     }
+            // }
         }
+    }
+
+    void printCacheLineArr(uint32_t* cacheline_arr){
+        std::cout << "line:" << std::endl;
+        for(int i = 0; i < sizeof(cacheline_arr); i++){
+            std::cout << std::hex << cacheline_arr[i] << " ";
+        }
+        std::cout << std::endl;
     }
 
     SC_HAS_PROCESS(Cache_Unit);

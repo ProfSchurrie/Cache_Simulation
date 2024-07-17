@@ -23,21 +23,30 @@ SC_MODULE(CACHE_LINE_DM) {
 
     // Process method
     void process() {
+        std::cout << "recieved tag: " << std::hex << tag_in.read() << std::endl;
         if (valid && tag == tag_in.read()) {
             for (int i = 0; i < data_out.size(); i++) {
                 data_out[i].write(data[i]);
             }
             hit.write(true);
+        } else{
+            hit.write(false);
         }
         tag_out.write(tag);
     }
 
     // Direct update from Cache Unit
     void update(uint32_t new_tag, uint32_t new_data[]) {
+        std::cout << "writing tag: " << std::hex << new_tag << std::endl;
+        std::cout << "line:" << std::endl;
+        for(int i = 0; i < sizeof(new_data); i++){
+            std::cout << std::hex << new_data[i] << " ";
+        }
+        std::cout << std::endl;
         valid = true;
         tag = new_tag;
         for (int i = 0; i < data_out.size(); i++) {
-            data_out[i].write(new_data[i]);
+            data[i] = new_data[i];
         }
     }
 

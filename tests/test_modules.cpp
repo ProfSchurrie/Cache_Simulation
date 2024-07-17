@@ -2,70 +2,122 @@
 #include <gtest/gtest.h>
 #include <systemc.h>
 #include "../src/sc_modules/storage.hpp"
-#include "../src/sc_modules/cpu_unit.hpp"
-#include "../src/sc_modules/cache_unit/cache_unit.hpp"
 #include "../src/sc_modules/cache_line/cache_line_dm.hpp"
+#include "../src/sc_modules/cache_unit/cache_unit.hpp"
 #include "../src/project.hpp"
 #include "test_suits.h"
 
-CPU_unit* CPU_Tests::cpu = nullptr;
-sc_signal<sc_uint<32>> CPU_Tests::address_in;
-sc_signal<sc_uint<32>> CPU_Tests::data_in;
-sc_signal<bool> CPU_Tests::we_in;
-sc_signal<sc_uint<32>> CPU_Tests::read_result_in;
-sc_signal<sc_uint<32>> CPU_Tests::address_out;
-sc_signal<sc_uint<32>> CPU_Tests::data_out;
-sc_signal<bool> CPU_Tests::we_out;
-sc_signal<sc_uint<32>> CPU_Tests::read_result_out;
+// CPU_UNIT* CPU_Tests::cpu = nullptr;
+// sc_signal<sc_uint<32>> CPU_Tests::address_in;
+// sc_signal<sc_uint<32>> CPU_Tests::data_in;
+// sc_signal<bool> CPU_Tests::we_in;
+// sc_signal<sc_uint<32>> CPU_Tests::read_result_in;
+// sc_signal<sc_uint<32>> CPU_Tests::address_out;
+// sc_signal<sc_uint<32>> CPU_Tests::data_out;
+// sc_signal<bool> CPU_Tests::we_out;
+// sc_signal<sc_uint<32>> CPU_Tests::read_result_out;
 
-TEST_F(CPU_Tests, RandomRequests) {
-    Request requests[20] = {
-        {0x1000, 0xDEADBEEF, 1},
-        {0x1004, 0xBEEFDEAD, 0},
-        {0x1008, 0x12345678, 1},
-        {0x100C, 0x87654321, 0},
-        {0x1010, 0x0A0B0C0D, 1},
-        {0x1014, 0x0D0C0B0A, 0},
-        {0x1018, 0xFFFFFFFF, 1},
-        {0x101C, 0x00000000, 0},
-        {0x1020, 0xABCDEF12, 1},
-        {0x1024, 0x12DEFABC, 0},
-        {0x1028, 0xCAFEBABE, 1},
-        {0x102C, 0xBABECAFE, 0},
-        {0x1030, 0x0BADF00D, 1},
-        {0x1034, 0x00FF00FF, 0},
-        {0x1038, 0xFF00FF00, 1},
-        {0x103C, 0x1234ABCD, 0},
-        {0x1040, 0xABCD1234, 1},
-        {0x1044, 0x13579BDF, 0},
-        {0x1048, 0x2468ACE0, 1},
-        {0x104C, 0x1A2B3C4D, 0}
+// TEST_F(CPU_Tests, RandomRequests) {
+//     Request requests[20] = {
+//         {0x1000, 0xDEADBEEF, 1},
+//         {0x1004, 0xBEEFDEAD, 0},
+//         {0x1008, 0x12345678, 1},
+//         {0x100C, 0x87654321, 0},
+//         {0x1010, 0x0A0B0C0D, 1},
+//         {0x1014, 0x0D0C0B0A, 0},
+//         {0x1018, 0xFFFFFFFF, 1},
+//         {0x101C, 0x00000000, 0},
+//         {0x1020, 0xABCDEF12, 1},
+//         {0x1024, 0x12DEFABC, 0},
+//         {0x1028, 0xCAFEBABE, 1},
+//         {0x102C, 0xBABECAFE, 0},
+//         {0x1030, 0x0BADF00D, 1},
+//         {0x1034, 0x00FF00FF, 0},
+//         {0x1038, 0xFF00FF00, 1},
+//         {0x103C, 0x1234ABCD, 0},
+//         {0x1040, 0xABCD1234, 1},
+//         {0x1044, 0x13579BDF, 0},
+//         {0x1048, 0x2468ACE0, 1},
+//         {0x104C, 0x1A2B3C4D, 0}
+//     };
+
+//     int answers = 0;
+
+//     for (const auto& request : requests) {
+//         address_in.write(request.addr);
+//         data_in.write(request.data);
+//         we_in.write(request.we);
+//         sc_start(10, SC_NS);
+//         EXPECT_EQ(address_out.read(),request.addr);
+//         EXPECT_EQ(data_out.read(),request.data);
+//         EXPECT_EQ(we_out.read(),request.we == 1);
+//         if(!request.we){
+//             read_result_in.write(answers);
+//             sc_start(10, SC_NS);
+//             EXPECT_EQ(read_result_out.read(),answers);
+//             answers++;
+//         }
+//         sc_start(10, SC_NS);
+//     }
+// }
+
+void printBinary(uint32_t value) {
+    for (int i = 31; i >= 0; --i) {
+        std::cout << ((value >> i) & 1);
+        if (i % 4 == 0) std::cout << ' '; // Add a space every 4 bits for readability
+    }
+    std::cout << std::endl;
+}
+
+Cache_Unit<16>* Cache_Unit_Tests::cache_unit = new Cache_Unit<16>("cache_unit", 4, 100, 20, 2, 2, 1);
+sc_signal<sc_uint<32>> Cache_Unit_Tests::data_in;
+sc_signal<sc_uint<32>> Cache_Unit_Tests::address_in;
+sc_signal<bool> Cache_Unit_Tests::we;
+sc_signal<sc_uint<32>> Cache_Unit_Tests::data_out;
+
+TEST_F(Cache_Unit_Tests, cache_unit_dm_test) {
+    Request requests[18] = {
+        {0x00000004, 0xCAFEBABE, 1}, // Write to address 0x00000004
+        {0x00000008, 0x12345678, 1}, // Write to address 0x00000008
+        {0x0000000C, 0x87654321, 1}, // Write to address 0x0000000C
+        {0x00000010, 0xABCDEF01, 1}, // Write to address 0x00000010
+        {0x00000014, 0x01020304, 1}, // Write to address 0x00000014
+        {0x00000018, 0x11223344, 1}, // Write to address 0x00000018
+        {0x0000001C, 0x55667788, 1}, // Write to address 0x0000001C
+        {0x00000020, 0x99AABBCC, 1}, // Write to address 0x00000020
+        {0x00000024, 0xDDEEFF00, 1}, // Write to address 0x00000024
+
+        {0x00000004, 0x0, 0}, // Read from address 0x00000004
+        {0x00000008, 0x0, 0}, // Read from address 0x00000008
+        {0x0000000C, 0x0, 0}, // Read from address 0x0000000C
+        {0x00000010, 0x0, 0}, // Read from address 0x00000010
+        {0x00000014, 0x0, 0}, // Read from address 0x00000014
+        {0x00000018, 0x0, 0}, // Read from address 0x00000018
+        {0x0000001C, 0x0, 0}, // Read from address 0x0000001C
+        {0x00000020, 0x0, 0}, // Read from address 0x00000020
+        {0x00000024, 0x0, 0}  // Read from address 0x00000024
     };
 
-    int answers = 0;
+    std::unordered_map<int, sc_dt::sc_uint<32>> storage;
 
-    for (const auto& request : requests) {
+    for(const auto& request:requests){
+        if(request.we){
+            storage[request.addr] = request.data;
+        }
         address_in.write(request.addr);
         data_in.write(request.data);
-        we_in.write(request.we);
+        we.write(request.we);
         sc_start(10, SC_NS);
-        EXPECT_EQ(address_out.read(),request.addr);
-        EXPECT_EQ(data_out.read(),request.data);
-        EXPECT_EQ(we_out.read(),request.we == 1);
         if(!request.we){
-            read_result_in.write(answers);
-            sc_start(10, SC_NS);
-            EXPECT_EQ(read_result_out.read(),answers);
-            answers++;
+            EXPECT_EQ(data_out.read(),storage[request.addr]);
         }
-        sc_start(10, SC_NS);
     }
 }
 
 // Definition of static members
-STORAGE<32>* Storage_Tests::storage = nullptr;
+STORAGE<32, 16>* Storage_Tests::storage = nullptr;
 sc_vector<sc_signal<sc_uint<32>>> Storage_Tests::data("data", 4);
-sc_signal<int> Storage_Tests::address_in;
+sc_signal<unsigned int> Storage_Tests::address_in;
 sc_signal<bool> Storage_Tests::we;
 sc_vector<sc_signal<sc_uint<32>>> Storage_Tests::result("result", 4);
 
@@ -75,13 +127,40 @@ struct Cachline_Request {
     int we ;
 };
 
-TEST_F(Storage_Tests, Storage_Test) {
-    std::cout << "storage test" << std::endl;
-    uint32_t data_arr[4][4] = {{0xA1A1A1A1, 0xA2A2A2A2, 0xA1A1A1A3, 0xA1A1A1A4},
+uint32_t data_arr[4][4] = {{0xA1A1A1A1, 0xA2A2A2A2, 0xA1A1A1A3, 0xA1A1A1A4},
     {0xB2B2B2B1, 0xB2B2B2B2, 0xB2B2B2B3, 0xB2B2B2B4},
     {0xC3C3C3C1, 0xC3C3C3C2, 0xC3C3C3C3, 0xC3C3C3C4},
     {0xD4D4D4D1, 0xD4D4D4D2, 0xD4D4D4D3, 0xD4D4D4D4}};
 
+
+// Definition of static members
+CACHE_LINE_DM<16>* Cache_Line_Tests::cache_line = nullptr;
+sc_vector<sc_signal<sc_uint<32>>> Cache_Line_Tests::data_out("data_out", 4);
+sc_signal<unsigned int> Cache_Line_Tests::tag_in;
+sc_signal<bool> Cache_Line_Tests::hit;
+sc_signal<uint32_t> Cache_Line_Tests::tag_out;
+
+TEST_F(Cache_Line_Tests, cache_line_test) {
+    unsigned int addresses[4] = {0x1000, 0x2000, 0x3000, 0x4000};
+    for(const auto& addr:addresses){
+        int line = (addr >> 12) -1;
+        cache_line->update(addr >> 2, data_arr[line]);
+        for(int i = 0; i < 8; i++){
+            unsigned int tag = (addr + i) >> 2;
+            tag_in.write(tag);
+            sc_start(10, SC_NS);
+            EXPECT_TRUE(!hit.read() != i < 4);
+            EXPECT_EQ(tag_out.read(), (addr >> 2));
+            if(i < 4){
+                for(int j = 0;  j < 4; j++){
+                    EXPECT_EQ(data_out[j].read(), data_arr[line][j]);
+                }
+            }
+        }
+    }
+}
+
+TEST_F(Storage_Tests, Storage_Test) {
     Cachline_Request requests[20] = {
         // Write requests (address with last 2 bits 00, 01, 10, 11)
         {0x1000, data_arr[0], 1}, // 0x1000, 0x1001, 0x1002, 0x1003
@@ -118,19 +197,27 @@ TEST_F(Storage_Tests, Storage_Test) {
         sc_start(10, SC_NS);
         if(!request.we){
             for(int i = 0; i < 4;i++){
-                int line = (request.addr>>24) - 1;
-                std::cout << "line: " << line << std::endl;
-                std::cout << "val: " << data_arr[line, i] << std::endl;
-                std::cout << "rec: " << storage->result[i].read() << std::endl;
-                EXPECT_EQ(data_arr[(request.addr>>24) - 1][i], storage->result[i].read());
+                int line = (request.addr >> 12) -1;
+                uint32_t val = data_arr[line][i];
+                EXPECT_EQ(data_arr[line][i], storage->result[i].read());
             }
         }
-        sc_start(10, SC_NS);
     }
 }
 
-
 int sc_main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
+
+    // Initialize modules before starting the simulation
+    Storage_Tests::SetUpTestSuite();
+    Cache_Line_Tests::SetUpTestSuite();
+
+    // Run the tests
+    int result = RUN_ALL_TESTS();
+
+    // Clean up after tests
+    Storage_Tests::TearDownTestSuite();
+    Cache_Line_Tests::TearDownTestSuite();
+
+    return result;
 }
