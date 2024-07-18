@@ -23,6 +23,9 @@ SC_MODULE(STORAGE) {
     STORAGE(sc_module_name name, int cache_line_width) : cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {
         SC_METHOD(update);
         sensitive << we << address_in;
+        for (auto& d : data) {
+            sensitive << d;
+        }
     }
 
     void update() {

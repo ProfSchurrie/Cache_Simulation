@@ -51,11 +51,7 @@ SC_MODULE(CPU_UNIT) {
                 data_in = requests[i].data;
             }
 
-            if(isDirectMapped){
-                wait(10,SC_NS);
-            }else{
-                wait(100,SC_NS);
-            }
+            wait(10,SC_NS);
 
             std::cout << "Result: " << data_out << std::endl;
             wait();

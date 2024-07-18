@@ -17,6 +17,7 @@ struct Cache_Unit : public sc_module {
     int offset_bits;
     int index_bits;
     bool isDirectMapped;
+    unsigned int seq;
 
     // Modules
     CACHE *cache;
@@ -36,7 +37,11 @@ struct Cache_Unit : public sc_module {
 
     // Output signals
     sc_out<sc_dt::sc_uint<32>> data_out;
+
     sc_signal<unsigned int> read_out;
+    sc_signal<unsigned int> cache_trigger_out;
+    sc_signal<bool> ri;
+    sc_signal<int> index_in;
     sc_signal<int> index_out;
     sc_signal<unsigned int> addr_out;
     sc_signal<bool> we_out;
@@ -45,7 +50,7 @@ struct Cache_Unit : public sc_module {
     Cache_Unit(sc_module_name name, int cacheline_size, int cacheline_amount, unsigned memorylatency, unsigned cachelatency,
                int offset_bits, int index_bits, bool isDirectMapped) :
         sc_module(name), cacheline_size(cacheline_size), cacheline_amount(cacheline_amount), memorylatency(memorylatency), cachelatency(cachelatency),
-        offset_bits(offset_bits), index_bits(index_bits),
+        offset_bits(offset_bits), index_bits(index_bits), seq(1),
         memline_in("memline_in", cacheline_size / 4),
          memline_out("memline_out", cacheline_size / 4),
         storage(nullptr), cache_data_out("cache_data_out", cacheline_size / 4), isDirectMapped(isDirectMapped) {
@@ -53,10 +58,15 @@ struct Cache_Unit : public sc_module {
         cache = new CACHE("cache", cacheline_size, cacheline_amount);
         cache->tag(read_out);
         cache->index_in(index_out);
+        cache->index_out(index_in);
         cache->hit_out(cache_hits);
+        cache->trigger_in(cache_trigger_out);
+        cache->ri(ri);
         for (int i = 0; i < cacheline_size / 4; ++i) {
             cache->my_data_out[i](cache_data_out[i]);
         }
+
+        ri.write(false);
 
         storage = new STORAGE<32>("storage", cacheline_size);
         storage->address_in(addr_out);
@@ -82,8 +92,10 @@ struct Cache_Unit : public sc_module {
 
     uint32_t* read_from_cacheline(int index, int tag) {
         std::cout << "Reading: " << index << " with tag: " << std::hex << tag << " from cache" << std::endl;
+        seq++;
         read_out.write(tag);
         index_out.write(index);
+        cache_trigger_out.write(seq);
         wait(2,SC_NS);
 
         // Select cacheline at index and retrieve if cache_hit occurred
@@ -143,18 +155,15 @@ void process() {
         } else {
             tag = addr_in.read().range(31, offset_bits);
             read_out.write(tag);
-            int hit_index = -1;
-            for (unsigned i = 0; i < cacheline_amount; ++i) {
-                index_out.write(i);
-                wait(2, SC_NS);
-                if (cache_hits.read()) {  // Ensure reading the hit signal
-                    hit_index = i;
-                    break;
-                }
-            }
+            seq++;
+            cache_trigger_out.write(seq);
+            ri.write(true);
+            wait(2,SC_NS);
+            ri.write(false);
+            bool hit = cache_hits.read();
             // Indicates index of line with hit -> -1 if no hit occurred
-            if (hit_index != -1) {
-                index = hit_index;
+            if (hit) {
+                index = index_in.read();
             } else {
                 index = lru_queue->getIndexToWriteTo();
             }

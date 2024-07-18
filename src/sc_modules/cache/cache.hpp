@@ -11,10 +11,13 @@ SC_MODULE(CACHE) {
     // Input
     sc_in<unsigned int> tag;
     sc_in<int> index_in;
+    sc_in<unsigned int> trigger_in;
+    sc_in<bool> ri;
 
     // Output
     sc_out<bool> hit_out;
     sc_vector<sc_out<sc_dt::sc_uint<32>>> my_data_out;
+    sc_out<int> index_out;
 
     int cache_line_width; // 16 bytes
     int num_cache_lines;
@@ -33,14 +36,31 @@ SC_MODULE(CACHE) {
         while (true) {
             wait();
             seq++;
-            int index = index_in.read();
-            trigger[index].write(seq);
-            tag_in[index].write(tag.read());
-            wait(1,SC_NS);
-            bool c_hit = hit[index].read();
-            hit_out.write(hit[index].read());
-            for (int i = 0; i < cache_line_width / 4; i++) {
-                my_data_out[i].write(data_out[index][i].read());
+            if(ri){
+                for(int i = 0;i < num_cache_lines;i++){
+                    trigger[i].write(seq);
+                    tag_in[i].write(tag.read());
+                }
+                wait(1,SC_NS);
+                hit_out.write(false);
+                for(int i = 0;i < num_cache_lines;i++){
+                    if(hit[i].read()){
+                        index_out.write(i);
+                        hit_out.write(true);
+                        break;
+                    }
+                }
+            }
+            else{
+                int index = index_in.read();
+                trigger[index].write(seq);
+                tag_in[index].write(tag.read());
+                wait(1,SC_NS);
+                bool c_hit = hit[index].read();
+                hit_out.write(hit[index].read());
+                for (int i = 0; i < cache_line_width / 4; i++) {
+                    my_data_out[i].write(data_out[index][i].read());
+                }
             }
         }
     }
@@ -88,7 +108,7 @@ SC_MODULE(CACHE) {
         }
 
         SC_THREAD(process);
-        sensitive << index_in << tag;
+        sensitive << index_in << tag << trigger_in;
     }
 };
 
