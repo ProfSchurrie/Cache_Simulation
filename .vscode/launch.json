@@ -1,0 +1,51 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(gdb) Launch",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/Test", // Path to the compiled executable
+            "args": [], // Add any command line arguments here
+            "stopAtEntry": false, // Set to true if you want to stop at the entry point of the program
+            "cwd": "${workspaceFolder}",
+            "environment": [
+                {
+                    "name": "SYSTEMC_HOME",
+                    "value": "/usr/local/systemc/"
+                },
+                {
+                    "name": "LD_LIBRARY_PATH",
+                    "value": "/usr/local/systemc/lib-linux64:${env:LD_LIBRARY_PATH}"
+                }
+            ],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "miDebuggerPath": "/usr/bin/gdb", // Adjust the path to gdb if necessary
+            "logging": {
+                "trace": true,
+                "traceResponse": true,
+                "engineLogging": true
+            },
+            "targetArchitecture": "x64",
+            "launchCompleteCommand": "exec-run",
+            "linux": {
+                "MIMode": "gdb"
+            },
+            "osx": {
+                "MIMode": "lldb"
+            },
+            "windows": {
+                "MIMode": "gdb",
+                "miDebuggerPath": "C:/mingw/bin/gdb.exe" // Adjust the path to gdb if necessary
+            }
+        }
+    ]
+}

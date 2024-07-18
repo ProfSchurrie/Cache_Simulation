@@ -24,10 +24,10 @@ void run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned 
 int sc_main(int argc, char *argv[]) {
     Request requests[3] = {
         {0x1009, 0xAAAA, 1},
-        {0x004, 0xBBBB, 1},
+        {0x2004, 0xBBBB, 1},
         {0x1009, 0xCCCC, 0},
     };
-    run_simulation(100, 1, 8, 4, 20, 100, 3, requests, nullptr);
+    run_simulation(100, 1, 8, 16, 20, 100, 3, requests, nullptr);
 
     return 0;
 }

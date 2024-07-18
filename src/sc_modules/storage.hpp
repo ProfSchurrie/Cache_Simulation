@@ -17,7 +17,7 @@ SC_MODULE(STORAGE) {
     sc_vector<sc_out<sc_dt::sc_uint<dataWidth>>> result;
 
     std::unordered_map<int, sc_dt::sc_uint<dataWidth>> storage;
-
+ 
     SC_HAS_PROCESS(STORAGE);
 
     STORAGE(sc_module_name name, int cache_line_width) : cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {

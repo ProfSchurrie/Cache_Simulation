@@ -28,7 +28,7 @@ SC_MODULE(CPU_UNIT) {
              size_t numRequests, Request *requests) :
         sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines), cacheLineSize(cacheLineSize),
         cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests) {
-        int offset_bits = log2(cacheLineSize);
+        int offset_bits = log2(cacheLineSize/4);
         int index_bits = log2(cacheLines);
         cache_unit = new Cache_Unit("cache_unit",cacheLineSize, cacheLines, memoryLatency, cacheLatency, offset_bits,
                                                    index_bits, isDirectMapped);

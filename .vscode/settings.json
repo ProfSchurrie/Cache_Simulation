@@ -65,6 +65,7 @@
         "iomanip": "cpp",
         "span": "cpp",
         "variant": "cpp",
-        "bitset": "cpp"
+        "bitset": "cpp",
+        "cache": "c"
     }
 }
