@@ -5,13 +5,30 @@
 #include "../project.hpp"
 #include "./cache_unit/cache_unit.hpp"
 
-//template <int cacheLineSize>
+/**
+ * CPU unit implementation: Module representing the CPU communicating its requests to the cache unit
+ *
+ * Variables:
+ * cycles: int - Number of simulated cycles
+ * isDirectMapped: bool - Indicates if cache is direct-mapped or fully-associative
+ * cacheLines: int - Number of cache lines
+ * cacheLineSize: int - Size of cache line in byte
+ * cacheLatency: int - Latency of fetching data from cache in cycles
+ * memoryLatency: int - Latency of fetching data from memory in cycles
+ * numRequests: size_t - Number of requests for the simulation
+ * requests: Request* - Request objects for the simulation
+ * cache_unit: Cache_Unit* - Cache unit module as cache manager & core logic
+ *
+ * Signals in:
+ * clk: bool - Main system clock
+ * data_in: sc_uint<32> - Result data for the request
+ *
+ * Signals out:
+ * address: sc_uint<32> - Address of read/write request to the cache
+ * data_out: sc_uint<32> - Data block to be written to the cache
+ * we: bool - Write-enabled-flag for read/write operation to the cache
+ */
 SC_MODULE(CPU_UNIT) {
-    sc_in<bool> clk;
-
-    sc_signal<sc_dt::sc_uint<32>> address, data_in, data_out;
-    sc_signal<bool> we;
-
     int cycles;
     bool isDirectMapped;
     int cacheLines;
@@ -22,8 +39,28 @@ SC_MODULE(CPU_UNIT) {
     Request *requests;
     Cache_Unit *cache_unit;
 
-    SC_CTOR(CPU_UNIT);
+    sc_in<bool> clk;
 
+    sc_signal<sc_dt::sc_uint<32>> address, data_in, data_out;
+    sc_signal<bool> we;
+
+    //SC_CTOR(CPU_UNIT);
+
+    /**
+     * CPU unit constructor
+     * @param name: sc_module_name - Name of module instance
+     * @param cycles: int - Number of simulated cycles
+     * @param isDirectMapped: bool - Indicates if cache is direct-mapped or fully-associative
+     * @param cacheLines: int - Number of cache lines
+     * @param cacheLineSize: int - Size of cache line in byte
+     * @param cacheLatency: int - Latency of fetching data from cache in cycles
+     * @param memoryLatency: int - Latency of fetching data from memory in cycles
+     * @param numRequests: size_t - Number of requests for the simulation
+     * @param requests: Request* - Request objects for the simulation
+     * Initializes Cache unit module
+     * Assignment of process() as SC_METHOD
+     * Sensitivity for clk signals
+     */
     CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLineSize, int cacheLatency, int memoryLatency,
              size_t numRequests, Request *requests) :
         sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines), cacheLineSize(cacheLineSize),
@@ -38,11 +75,15 @@ SC_MODULE(CPU_UNIT) {
         cache_unit->data_out.bind(data_out);
         cache_unit->we_in.bind(we);
 
-        SC_THREAD(update);
+        SC_THREAD(process);
         sensitive << clk.pos();
     }
 
-    void update() {
+    /**
+     * SystemC process method
+     * Executes request by request with the cache unit until no more cycles are left or all requests are processes
+     */
+    void process() {
         for (int i = 0; i < numRequests; ++i) {
             std::cout << "Processing address: " << requests[i].addr << std::endl;
             we.write(requests[i].we);

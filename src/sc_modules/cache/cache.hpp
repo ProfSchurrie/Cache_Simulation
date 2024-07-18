@@ -6,32 +6,58 @@
 using namespace sc_core;
 
 // cache_line_width in bits
+/**
+ * Cache module implementation: Helper module of cache unit to initialize and manage the cache lines
+ *
+ * Variables:
+ * cache_line_width: int - Size of cache line in byte
+ * num_cache_lines: int - Number of cache lines in cache
+ * seq: unsigned int - Sequence number
+ * cache_lines: CACHE_LINE** - Cache line module instances of this cache
+ *
+ * Signals in:
+ * tag: unsigned int - Tag for read/write by cache unit
+ * index_in: int - Index of the cache line for read/write by cache unit
+ * trigger_in: unsigned int - Secondary signal to trigger process() method when input signals stay unchanged
+ * ri: bool - Resolve index flag indicating if index_in or the index derived from tag should be used
+ * hit: vector of bool - Hits of the cache lines
+ * tag_in: vector of unsigned int - Tags of the cache lines
+ * data_out: vector of vector of sc_unit<32> - Data vectors of cache lines as 32bit blocks, size is cache line size / 4
+ *
+ * Signals out:
+ * hit_out: bool - Forwarding of hit signal of selected cache line
+ * my_data_out: vector of sc_uint<32> - Forwarding of data_out data of selected cache line
+ * index_out: int - Index of selected cache line
+ * trigger: vector of unsigned int - Secondary signal to trigger process() method of cache lines when input signals stay unchanged
+ * tag_out: vector of uint_32_t - Forwarding of tag signal of selected cache line
+ */
 SC_MODULE(CACHE) {
-
-    // Input
+    /// Input
     sc_in<unsigned int> tag;
     sc_in<int> index_in;
     sc_in<unsigned int> trigger_in;
     sc_in<bool> ri;
+    sc_vector<sc_signal<bool>> hit;
+    sc_vector<sc_signal<unsigned int>> tag_in;
+    sc_vector<sc_vector<sc_signal<sc_dt::sc_uint<32>>>> data_out;
 
-    // Output
+    /// Output
     sc_out<bool> hit_out;
     sc_vector<sc_out<sc_dt::sc_uint<32>>> my_data_out;
     sc_out<int> index_out;
+    sc_vector<sc_signal<unsigned int>> trigger;
+    sc_vector<sc_signal<uint32_t>> tag_out;
 
-    int cache_line_width; // 16 bytes
+    int cache_line_width;
     int num_cache_lines;
     unsigned int seq;
 
-    sc_vector<sc_signal<unsigned int>> tag_in;
-    sc_vector<sc_signal<bool>> hit;
-    sc_vector<sc_vector<sc_signal<sc_dt::sc_uint<32>>>> data_out;
-    sc_vector<sc_signal<uint32_t>> tag_out;
-    sc_vector<sc_signal<unsigned int>> trigger;
-
     CACHE_LINE_DM** cache_lines;
 
-    // Process method
+    /**
+     * SystemC process method
+     * Reads the data of a requested cache line to the cache unit. Resolves the index for a given tag if necessary.
+     */
     void process() {
         while (true) {
             wait();
@@ -65,11 +91,17 @@ SC_MODULE(CACHE) {
         }
     }
 
-    // Direct update from Cache Unit
+    /**
+     * Update method to directly update a cache line
+     * @param new_tag: uint32_t - Tag assigned to the cache line
+     * @param new_data: uint32_t* - Data assigned to the cache line
+     * @param index: int - Index of selected cache line
+     */
     void update(uint32_t new_tag, uint32_t new_data[], int index) {
         cache_lines[index]->update(new_tag, new_data);
     }
 
+    /// Cache destructor
     ~CACHE() {
         for (int i = 0; i < num_cache_lines; ++i) {
             delete cache_lines[i];
@@ -77,12 +109,22 @@ SC_MODULE(CACHE) {
         delete[] cache_lines;
     }
 
+    /// SC_HAS_PROCESS declaration
     SC_HAS_PROCESS(CACHE);
 
+    /**
+     * Cache constructor
+     * @param name: sc_module_name - Name of module instance
+     * @param cache_line_width: int - Size of cache line in byte
+     * @param num_cache_lines: int - Amount of cache lines
+     * Initializes the needed vectors and the cache lines used by the module
+     * Assignment of process() as SC_METHOD
+     * Sensitivity for tag_in, tigger signals
+     */
     CACHE(sc_module_name name, int cache_line_width, int num_cache_lines)
         : cache_line_width(cache_line_width), num_cache_lines(num_cache_lines), seq(5) {
 
-        // Initialize vectors
+        /// Initialize vectors
         tag_in.init(num_cache_lines);
         hit.init(num_cache_lines);
         data_out.init(num_cache_lines);
@@ -94,6 +136,7 @@ SC_MODULE(CACHE) {
         }
         tag_out.init(num_cache_lines);
 
+        /// Initialize cache lines
         cache_lines = new CACHE_LINE_DM*[num_cache_lines];
 
         for (int i = 0; i < num_cache_lines; ++i) {
