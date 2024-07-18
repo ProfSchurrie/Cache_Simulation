@@ -54,6 +54,11 @@ SC_MODULE(CPU_UNIT) {
             wait(10,SC_NS);
 
             std::cout << "Result: " << data_out << std::endl;
+
+            if (!requests[i].we) {
+                requests[i].data = data_out.read();
+            }
+
             wait();
         }
     }
