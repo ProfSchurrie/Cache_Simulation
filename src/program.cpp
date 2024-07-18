@@ -1,10 +1,10 @@
 #include <systemc>
 #include "project.hpp"
+#include "program.hpp"
 #include "sc_modules/cpu_unit.hpp"
 
-void run_simulation_with_template(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize, unsigned cacheLatency,
-                                  unsigned memoryLatency, size_t numRequests, struct Request requests[],
-                                  const char *tracefile) {
+Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize, unsigned cacheLatency,
+                    unsigned memoryLatency, size_t numRequests, struct Request requests[], const char *tracefile) {
     sc_clock clk("clk", sc_time(1, SC_NS));
 
     CPU_UNIT cpu_unit("cpu_unit", cycles, directMapped != 0, cacheLines, cacheLineSize, cacheLatency, memoryLatency,
@@ -12,13 +12,10 @@ void run_simulation_with_template(int cycles, int directMapped, unsigned cacheLi
     cpu_unit.clk.bind(clk);
 
     sc_start(cycles * 1, SC_NS);
-}
 
-void run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize, unsigned cacheLatency,
-                    unsigned memoryLatency, size_t numRequests, struct Request requests[], const char *tracefile) {
-    // TODO: Replace 32 with cacheLineSize
-    run_simulation_with_template(cycles, directMapped, cacheLines,cacheLineSize, cacheLatency, memoryLatency, numRequests,
-                                     requests, tracefile);
+    // TODO: Construct res
+    Result res;
+    return res;
 }
 
 int sc_main(int argc, char *argv[]) {
