@@ -18,11 +18,13 @@ SC_MODULE(CACHE) {
 
     int cache_line_width; // 16 bytes
     int num_cache_lines;
+    unsigned int seq;
 
     sc_vector<sc_signal<unsigned int>> tag_in;
     sc_vector<sc_signal<bool>> hit;
     sc_vector<sc_vector<sc_signal<sc_dt::sc_uint<32>>>> data_out;
     sc_vector<sc_signal<uint32_t>> tag_out;
+    sc_vector<sc_signal<unsigned int>> trigger;
 
     CACHE_LINE_DM** cache_lines;
 
@@ -30,9 +32,11 @@ SC_MODULE(CACHE) {
     void process() {
         while (true) {
             wait();
+            seq++;
             int index = index_in.read();
+            trigger[index].write(seq);
             tag_in[index].write(tag.read());
-            wait(SC_ZERO_TIME);
+            wait(1,SC_NS);
             bool c_hit = hit[index].read();
             hit_out.write(hit[index].read());
             for (int i = 0; i < cache_line_width / 4; i++) {
@@ -56,12 +60,13 @@ SC_MODULE(CACHE) {
     SC_HAS_PROCESS(CACHE);
 
     CACHE(sc_module_name name, int cache_line_width, int num_cache_lines)
-        : cache_line_width(cache_line_width), num_cache_lines(num_cache_lines) {
+        : cache_line_width(cache_line_width), num_cache_lines(num_cache_lines), seq(5) {
 
         // Initialize vectors
         tag_in.init(num_cache_lines);
         hit.init(num_cache_lines);
         data_out.init(num_cache_lines);
+        trigger.init(num_cache_lines);
         my_data_out.init(cache_line_width / 4);  // Initialize my_data_out
 
         for (int i = 0; i < num_cache_lines; ++i) {
@@ -75,6 +80,7 @@ SC_MODULE(CACHE) {
             cache_lines[i] = new CACHE_LINE_DM(sc_gen_unique_name("cache_line"), cache_line_width);
             cache_lines[i]->tag_in(tag_in[i]);
             cache_lines[i]->hit(hit[i]);
+            cache_lines[i]->trigger(trigger[i]);
             for (int j = 0; j < cache_line_width / 4; ++j) {
                 cache_lines[i]->data_out[j](data_out[i][j]);
             }

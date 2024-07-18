@@ -5,7 +5,7 @@
             "name": "(gdb) Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/src/Test", // Path to the compiled executable
+            "program": "${workspaceFolder}/src/program", // Path to the compiled executable
             "args": [], // Add any command line arguments here
             "stopAtEntry": false, // Set to true if you want to stop at the entry point of the program
             "cwd": "${workspaceFolder}",

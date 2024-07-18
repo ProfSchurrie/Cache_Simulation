@@ -76,27 +76,27 @@
 // sc_signal<sc_uint<32>> Cache_Unit_Tests::data_out;
 
 // TEST_F(Cache_Unit_Tests, cache_unit_dm_test) {
-//     Request requests[18] = {
-//         {0x00000004, 0xCAFEBABE, 1}, // Write to address 0x00000004
-//         {0x00000008, 0x12345678, 1}, // Write to address 0x00000008
-//         {0x0000000C, 0x87654321, 1}, // Write to address 0x0000000C
-//         {0x00000010, 0xABCDEF01, 1}, // Write to address 0x00000010
-//         {0x00000014, 0x01020304, 1}, // Write to address 0x00000014
-//         {0x00000018, 0x11223344, 1}, // Write to address 0x00000018
-//         {0x0000001C, 0x55667788, 1}, // Write to address 0x0000001C
-//         {0x00000020, 0x99AABBCC, 1}, // Write to address 0x00000020
-//         {0x00000024, 0xDDEEFF00, 1}, // Write to address 0x00000024
+    // Request requests[18] = {
+    //     {0x00000004, 0xCAFEBABE, 1}, // Write to address 0x00000004
+    //     {0x00000008, 0x12345678, 1}, // Write to address 0x00000008
+    //     {0x0000000C, 0x87654321, 1}, // Write to address 0x0000000C
+    //     {0x00000010, 0xABCDEF01, 1}, // Write to address 0x00000010
+    //     {0x00000014, 0x01020304, 1}, // Write to address 0x00000014
+    //     {0x00000018, 0x11223344, 1}, // Write to address 0x00000018
+    //     {0x0000001C, 0x55667788, 1}, // Write to address 0x0000001C
+    //     {0x00000020, 0x99AABBCC, 1}, // Write to address 0x00000020
+    //     {0x00000024, 0xDDEEFF00, 1}, // Write to address 0x00000024
 
-//         {0x00000004, 0x0, 0}, // Read from address 0x00000004
-//         {0x00000008, 0x0, 0}, // Read from address 0x00000008
-//         {0x0000000C, 0x0, 0}, // Read from address 0x0000000C
-//         {0x00000010, 0x0, 0}, // Read from address 0x00000010
-//         {0x00000014, 0x0, 0}, // Read from address 0x00000014
-//         {0x00000018, 0x0, 0}, // Read from address 0x00000018
-//         {0x0000001C, 0x0, 0}, // Read from address 0x0000001C
-//         {0x00000020, 0x0, 0}, // Read from address 0x00000020
-//         {0x00000024, 0x0, 0}  // Read from address 0x00000024
-//     };
+    //     {0x00000004, 0x0, 0}, // Read from address 0x00000004
+    //     {0x00000008, 0x0, 0}, // Read from address 0x00000008
+    //     {0x0000000C, 0x0, 0}, // Read from address 0x0000000C
+    //     {0x00000010, 0x0, 0}, // Read from address 0x00000010
+    //     {0x00000014, 0x0, 0}, // Read from address 0x00000014
+    //     {0x00000018, 0x0, 0}, // Read from address 0x00000018
+    //     {0x0000001C, 0x0, 0}, // Read from address 0x0000001C
+    //     {0x00000020, 0x0, 0}, // Read from address 0x00000020
+    //     {0x00000024, 0x0, 0}  // Read from address 0x00000024
+    // };
 
 //     std::unordered_map<int, sc_dt::sc_uint<32>> storage;
 

@@ -22,12 +22,28 @@ void run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned 
 }
 
 int sc_main(int argc, char *argv[]) {
-    Request requests[3] = {
-        {0x1009, 0xAAAA, 1},
-        {0x2004, 0xBBBB, 1},
-        {0x1009, 0xCCCC, 0},
+    Request requests[18] = {
+        {0x00000004, 0xCAFEBABE, 1}, // Write to address 0x00000004
+        {0x00000008, 0x12345678, 1}, // Write to address 0x00000008
+        {0x0000000C, 0x87654321, 1}, // Write to address 0x0000000C
+        {0x00000010, 0xABCDEF01, 1}, // Write to address 0x00000010
+        {0x00000014, 0x01020304, 1}, // Write to address 0x00000014
+        {0x00000018, 0x11223344, 1}, // Write to address 0x00000018
+        {0x0000001C, 0x55667788, 1}, // Write to address 0x0000001C
+        {0x00000020, 0x99AABBCC, 1}, // Write to address 0x00000020
+        {0x00000024, 0xDDEEFF00, 1}, // Write to address 0x00000024
+
+        {0x00000004, 0x0, 0}, // Read from address 0x00000004
+        {0x00000008, 0x0, 0}, // Read from address 0x00000008
+        {0x0000000C, 0x0, 0}, // Read from address 0x0000000C
+        {0x00000010, 0x0, 0}, // Read from address 0x00000010
+        {0x00000014, 0x0, 0}, // Read from address 0x00000014
+        {0x00000018, 0x0, 0}, // Read from address 0x00000018
+        {0x0000001C, 0x0, 0}, // Read from address 0x0000001C
+        {0x00000020, 0x0, 0}, // Read from address 0x00000020
+        {0x00000024, 0x0, 0}  // Read from address 0x00000024
     };
-    run_simulation(100, 1, 8, 16, 20, 100, 3, requests, nullptr);
+    run_simulation(100000, 0, 8, 16, 20, 100, 18, requests, nullptr);
 
     return 0;
 }

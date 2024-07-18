@@ -9,6 +9,7 @@ SC_MODULE(CACHE_LINE_DM) {
 
     // Input
     sc_in<unsigned int> tag_in;
+    sc_in<unsigned int> trigger;
 
     // Output
     sc_out<bool> hit;
@@ -63,7 +64,7 @@ SC_MODULE(CACHE_LINE_DM) {
         }
 
         SC_METHOD(process);
-        sensitive << tag_in;
+        sensitive << tag_in << trigger;
     }
 };
 
