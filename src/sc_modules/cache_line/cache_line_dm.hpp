@@ -41,7 +41,6 @@ SC_MODULE(CACHE_LINE_DM) {
      * Always writes tag to tag_out
      */
     void process() {
-        std::cout << "received tag: " << std::hex << tag_in.read() << std::endl;
         if (tag == tag_in.read()) {
             for (int i = 0; i < data_out.size(); i++) {
                 data_out[i].write(data[i]);

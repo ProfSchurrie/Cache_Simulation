@@ -74,6 +74,8 @@ struct Cache_Unit : public sc_module {
 
     /// Output
     sc_out<sc_dt::sc_uint<32>> data_out;
+    sc_out<bool> hit_out;
+
     sc_signal<unsigned int> read_out;
     sc_signal<unsigned int> cache_trigger_out;
     sc_signal<bool> ri;
@@ -274,6 +276,7 @@ struct Cache_Unit : public sc_module {
                     /// Read-through
                     write_to_cacheline(index, line_vector, tag);  // write line from mem to cache
                 }
+                hit_out.write(cache_hit);
                 data_out.write(line_vector[offset]);
             }
             std::cout << "Done" << std::endl;
