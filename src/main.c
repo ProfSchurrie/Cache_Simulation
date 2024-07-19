@@ -284,6 +284,8 @@ int main(int argc, char *argv[]) {
     printf("tf: %s \n", tf);
     printf("program_file_name: %s \n", program_file_name);
 
+    fflush(stdout);
+
     free(requests);
     return 0;
 }
