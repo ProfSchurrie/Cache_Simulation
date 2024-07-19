@@ -7,10 +7,10 @@
 #include <string.h>
 #include "project.hpp"
 #define MAX_LINE_LENGTH 1024
-#define CYCLES_DEFAULT 1000
+#define CYCLES_DEFAULT 10000
 #define DIRECTMAPPED_DEFAULT true
-#define CACHELINE_SIZE_DEFAULT 64
-#define CACHELINES_DEFAULT 160
+#define CACHELINE_SIZE_DEFAULT 8
+#define CACHELINES_DEFAULT 16
 #define CACHELATENCY_DEFAULT 10
 #define MEMORYLATENCY_DEFAULT 200
 
@@ -20,9 +20,17 @@ struct Uint32_and_endptr {
 };
 
 
-extern struct Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize,
-                                    unsigned cacheLatency, unsigned memoryLatency, size_t numRequests,
-                                    struct Request *requests, const char *tracefile);
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize,
+                             unsigned cacheLatency, unsigned memoryLatency, size_t numRequests,
+                             struct Request *requests, const char *tracefile);
+
+#ifdef __cplusplus
+}
+#endif
 
 struct Uint32_and_endptr string_to_uint32_and_mov_str(const char *str) {
     char *endptr;
@@ -85,7 +93,7 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
     size_t len = 0;
     __ssize_t read;
 
-    struct Request *requests = malloc(lines * sizeof(struct Request));
+    struct Request *requests = (struct Request *) malloc(lines * sizeof(struct Request));
 
     for (int i = 0; (read = getline(&line, &len, program_file)) != -1; i++) {
         uint32_t data = 0;
@@ -153,8 +161,13 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
         requests[i].addr = addr;
         requests[i].data = data;
         requests[i].we = we;
+
+        // Reset line to NULL to ensure getline allocates new memory for the next line
+        line = NULL;
+        len = 0;
     }
 
+    //free(line);  // Free the last allocated buffer
     fclose(program_file);
     return requests;
 }

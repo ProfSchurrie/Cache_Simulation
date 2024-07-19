@@ -3,8 +3,9 @@
 #include "program.hpp"
 #include "sc_modules/cpu_unit.hpp"
 
-Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize, unsigned cacheLatency,
-                    unsigned memoryLatency, size_t numRequests, struct Request requests[], const char *tracefile) {
+extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize,
+                                        unsigned cacheLatency, unsigned memoryLatency, size_t numRequests,
+                                        struct Request requests[], const char *tracefile) {
     sc_clock clk("clk", sc_time(1, SC_NS));
 
     CPU_UNIT cpu_unit("cpu_unit", cycles, directMapped != 0, cacheLines, cacheLineSize, cacheLatency, memoryLatency,
@@ -13,8 +14,9 @@ Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigne
 
     sc_start(cycles * 1, SC_NS);
 
-    // TODO: Construct res
+    // Construct the result structure
     Result res;
+    // Populate res with meaningful data here
     return res;
 }
 

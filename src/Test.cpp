@@ -15,7 +15,7 @@ SC_MODULE(TESTBENCH) {
     // Input
     sc_in<bool> start;
 
-    int num_requests = 10000;  // Generate between 4 and 100 requests
+    int num_requests = 100000;  // Generate between 4 and 100 requests
     int cache_line_width = 8;
     int num_cachelines = 4;
     int isDirectMapped = 1;
@@ -126,7 +126,7 @@ int sc_main(int argc, char **argv) {
     sc_start(0, SC_NS);
 
     start.write(true);
-    sc_start(150000, SC_NS);
+    sc_start(1500000, SC_NS);
 
     return 0;
 }

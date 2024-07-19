@@ -42,7 +42,7 @@ SC_MODULE(CPU_UNIT) {
     sc_in<bool> clk;
 
     sc_signal<sc_dt::sc_uint<32>> address, data_in, data_out;
-    sc_signal<bool> we;
+    sc_signal<bool> we, hit;
 
     SC_CTOR(CPU_UNIT);
 
@@ -74,6 +74,7 @@ SC_MODULE(CPU_UNIT) {
         cache_unit->data_in.bind(data_in);
         cache_unit->data_out.bind(data_out);
         cache_unit->we_in.bind(we);
+        cache_unit->hit_out(hit);
 
         SC_THREAD(process);
         sensitive << clk.pos();
