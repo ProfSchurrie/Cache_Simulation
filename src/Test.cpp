@@ -71,6 +71,7 @@ SC_MODULE(TESTBENCH) {
                         if(data_out.read() != addr_to_data[req.addr]){
                             printRequests(requests);
                             std::cout << "error after " << sizeof(requests) << std::endl;
+                            break;
                         }
                     }
                 }
