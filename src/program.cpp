@@ -19,29 +19,32 @@ Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigne
 }
 
 int sc_main(int argc, char *argv[]) {
-    Request requests[19] = {
-        {0x00000004, 0xCAFFE, 1},
-        {0x00000004, 0xCAFEBABE, 1}, // Write to address 0x00000004
-        {0x00000005, 0x12345678, 1}, // Write to address 0x00000008
-        {0x0000000C, 0x87654321, 1}, // Write to address 0x0000000C
-        {0x00000010, 0xABCDEF01, 1}, // Write to address 0x00000010
-        {0x00000014, 0x01020304, 1}, // Write to address 0x00000014
-        {0x00000018, 0x11223344, 1}, // Write to address 0x00000018
-        {0x0000001C, 0x55667788, 1}, // Write to address 0x0000001C
-        {0x00000020, 0x99AABBCC, 1}, // Write to address 0x00000020
-        {0x00000024, 0xDDEEFF00, 1}, // Write to address 0x00000024
+    Request requests[22] = {
+        {5, 55, 1},
+        {14, 0, 1}, // Write to address 0x00000004
+        {15, 1, 1}, // Write to address 0x00000008
+        {16, 0, 1}, // Write to address 0x0000000C
+        {17, 0, 1}, // Write to address 0x00000010
+        {18, 0, 1}, // Write to address 0x00000014
+        {19, 1, 1}, // Write to address 0x00000018
+        {20, 1, 1}, // Write to address 0x0000001C
+        {21, 1, 1}, // Write to address 0x00000020
+        {22, 0, 1}, // Write to address 0x00000024
+        {23, 1, 1}, // Write to address 0x00000024
+        {24, 0, 1}, // Write to address 0x00000024
+        {25, 1, 1}, // Write to address 0x00000024
+        {26, 1, 1}, // Write to address 0x00000024
+        {27, 0, 1}, // Write to address 0x00000024
+        {28, 1, 1}, // Write to address 0x00000024
+        {29, 1, 1}, // Write to address 0x00000024
+        {30, 1, 1}, // Write to address 0x00000024
+        {31, 0, 1}, // Write to address 0x00000024
+        {32, 0, 1}, // Write to address 0x00000024
+        {33, 1, 1}, // Write to address 0x00000024
 
-        {0x00000004, 0x0, 0}, // Read from address 0x00000004
-        {0x00000005, 0x0, 0}, // Read from address 0x00000008
-        {0x0000000C, 0x0, 0}, // Read from address 0x0000000C
-        {0x00000010, 0x0, 0}, // Read from address 0x00000010
-        {0x00000014, 0x0, 0}, // Read from address 0x00000014
-        {0x00000018, 0x0, 0}, // Read from address 0x00000018
-        {0x0000001C, 0x0, 0}, // Read from address 0x0000001C
-        {0x00000020, 0x0, 0}, // Read from address 0x00000020
-        {0x00000024, 0x0, 0}  // Read from address 0x00000024
+        {5, 0x0, 0}, // Read from address 0x00000004
     };
-    run_simulation(100000, 0, 4, 8, 20, 100, 19, requests, nullptr);
+    run_simulation(100000, 1, 16, 8, 20, 100, 22, requests, nullptr);
 
     return 0;
 }
