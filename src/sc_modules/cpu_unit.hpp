@@ -44,7 +44,7 @@ SC_MODULE(CPU_UNIT) {
     sc_signal<sc_dt::sc_uint<32>> address, data_in, data_out;
     sc_signal<bool> we;
 
-    //SC_CTOR(CPU_UNIT);
+    SC_CTOR(CPU_UNIT);
 
     /**
      * CPU unit constructor
