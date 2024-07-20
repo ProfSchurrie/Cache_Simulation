@@ -19,6 +19,8 @@
  * requests: Request* - Request objects for the simulation
  * cache_unit: Cache_Unit* - Cache unit module as cache manager & core logic
  * elapsed_cycles: int - Number of cycles already used so far
+ * hits: int - Number of cache hits
+ * misses: int - Number of cache misses
  *
  * Signals in:
  * clk: bool - Main system clock
@@ -40,6 +42,8 @@ SC_MODULE(CPU_UNIT) {
     Request *requests;
     Cache_Unit *cache_unit;
     int elapsed_cycles;
+    int hits;
+    int misses;
 
     sc_in<bool> clk;
 
@@ -66,7 +70,7 @@ SC_MODULE(CPU_UNIT) {
     CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLineSize, int cacheLatency, int memoryLatency,
              size_t numRequests, Request *requests) :
         sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines), cacheLineSize(cacheLineSize),
-        cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests), elapsed_cycles(0) {
+        cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests), elapsed_cycles(0), hits(0), misses(0){
         int offset_bits = log2(cacheLineSize/4);
         int index_bits = log2(cacheLines);
         cache_unit = new Cache_Unit("cache_unit",cacheLineSize, cacheLines, memoryLatency, cacheLatency, offset_bits,
@@ -112,8 +116,15 @@ SC_MODULE(CPU_UNIT) {
             }
 
             if (elapsed_cycles > cycles) {
+                // Rollback if the last operation took too long
                 elapsed_cycles = old_cycles;
                 return;
+            }
+
+            if (hit.read()) {
+                hits++;
+            } else {
+                misses++;
             }
 
             if (!requests[i].we) {

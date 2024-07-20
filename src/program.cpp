@@ -101,8 +101,8 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
 
     Result res;
     res.cycles = cpu_unit.elapsed_cycles;
-    res.hits = 0;
-    res.misses = 0;
+    res.hits = cpu_unit.hits;
+    res.misses = cpu_unit.misses;
     res.primitiveGateCount = 0;
     return res;
 }

@@ -226,7 +226,13 @@ struct Cache_Unit : public sc_module {
             /// Determine index by cache type -> index bits for direct-mapped, iteration of cache line tags for fully-associative
             std::cout << std::endl;
             std::cout << "Cache unit received: addr: " << std::hex << addr_in.read() << " we: " << we_in.read() << " data: " << data_in.read() << std::endl;
-            int offset = addr_in.read().range(offset_bits - 1, 0);
+
+            int offset;
+            if (offset_bits <= 0) {
+                offset = 0;
+            } else {
+                offset = addr_in.read().range(offset_bits - 1, 0);
+            }
             int tag = 0;
             int index = 0;
             if (isDirectMapped) {
@@ -274,9 +280,11 @@ struct Cache_Unit : public sc_module {
                     /// Read-through
                     write_to_cacheline(index, line_vector, tag);  // write line from mem to cache
                 }
-                hit_out.write(cache_hit);
                 data_out.write(line_vector[offset]);
             }
+
+            hit_out.write(cache_hit);
+
             std::cout << "Done" << std::endl;
             std::cout << std::endl;
         }

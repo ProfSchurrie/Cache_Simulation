@@ -152,7 +152,7 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
             }
         } else {
             if (line[0] != ',') {
-                fprintf(stderr, "Error in file (4)");
+                fprintf(stderr, "Error in file (4)\n");
                 free(requests);
                 fclose(program_file);
                 exit(EXIT_FAILURE);
@@ -304,10 +304,6 @@ int main(int argc, char *argv[]) {
 
     const struct Result result = run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests,
                    tf);
-
-    for (int i = 0; i < numRequests; i++) {
-        printf("request%i: addr %u, data %u, we %i\n", i, requests[i].addr, requests[i].data, requests[i].we);
-    }
 
     printf("\n#### RESULT ####\n\n");
     printf("Cycles: %lu\n", result.cycles);
