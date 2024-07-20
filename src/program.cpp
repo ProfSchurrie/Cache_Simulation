@@ -112,7 +112,7 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
     /// SRAM cells per cache line = tag & data bits
     size_t gate_count = cacheLines * (6 * (tag_bits + 8 * cacheLineSize));
     /// Comparator for tags in each cache line (XOR/n + n-1 AND) + AND-Gate for all data bits of cache-line if comparison is successful
-    gate_count = gate_count + cacheLines * ((tag_bits * 10 + (tag - 1) * 6) + cacheLineSize * 8 * 6);
+    gate_count = gate_count + cacheLines * ((tag_bits * 10 + (tag_bits - 1) * 6) + cacheLineSize * 8 * 6);
     /// Offset mask once for result of search -> n AND & log2(CacheLines) AND
     gate_count = gate_count + 6 * (cacheLineSize * 8 + log2(cacheLines));
     /// Write mechanism to whole cache line -> AND for tag- & data-bits
