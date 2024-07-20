@@ -99,6 +99,8 @@ SC_MODULE(CPU_UNIT) {
 
             std::cout << "Result: " << data_out << std::endl;
 
+            int old_cycles = elapsed_cycles;
+
             if (requests[i].we && hit.read()) {
                 elapsed_cycles += cacheLatency + cacheLatency + memoryLatency;
             } else if (!requests[i].we && hit.read()) {
@@ -110,6 +112,7 @@ SC_MODULE(CPU_UNIT) {
             }
 
             if (elapsed_cycles > cycles) {
+                elapsed_cycles = old_cycles;
                 return;
             }
 
