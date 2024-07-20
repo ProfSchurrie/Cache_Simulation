@@ -18,6 +18,7 @@
  * numRequests: size_t - Number of requests for the simulation
  * requests: Request* - Request objects for the simulation
  * cache_unit: Cache_Unit* - Cache unit module as cache manager & core logic
+ * elapsed_cycles: int - Number of cycles already used so far
  *
  * Signals in:
  * clk: bool - Main system clock
@@ -38,6 +39,7 @@ SC_MODULE(CPU_UNIT) {
     size_t numRequests;
     Request *requests;
     Cache_Unit *cache_unit;
+    int elapsed_cycles;
 
     sc_in<bool> clk;
 
@@ -64,7 +66,7 @@ SC_MODULE(CPU_UNIT) {
     CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLineSize, int cacheLatency, int memoryLatency,
              size_t numRequests, Request *requests) :
         sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines), cacheLineSize(cacheLineSize),
-        cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests) {
+        cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests), elapsed_cycles(0) {
         int offset_bits = log2(cacheLineSize/4);
         int index_bits = log2(cacheLines);
         cache_unit = new Cache_Unit("cache_unit",cacheLineSize, cacheLines, memoryLatency, cacheLatency, offset_bits,
@@ -96,6 +98,20 @@ SC_MODULE(CPU_UNIT) {
             wait(10,SC_NS);
 
             std::cout << "Result: " << data_out << std::endl;
+
+            if (requests[i].we && hit.read()) {
+                elapsed_cycles += cacheLatency + cacheLatency + memoryLatency;
+            } else if (!requests[i].we && hit.read()) {
+                elapsed_cycles += cacheLatency;
+            } else if (requests[i].we && !hit.read()) {
+                elapsed_cycles += cacheLatency + memoryLatency + cacheLatency + memoryLatency;
+            } else {
+                elapsed_cycles += cacheLatency + memoryLatency + cacheLatency;
+            }
+
+            if (elapsed_cycles > cycles) {
+                return;
+            }
 
             if (!requests[i].we) {
                 requests[i].data = data_out.read();

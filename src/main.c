@@ -302,12 +302,19 @@ int main(int argc, char *argv[]) {
     printf("tf: %s \n", tf);
     printf("program_file_name: %s \n", program_file_name);
 
-    run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests,
+    const struct Result result = run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests,
                    tf);
 
     for (int i = 0; i < numRequests; i++) {
         printf("request%i: addr %u, data %u, we %i\n", i, requests[i].addr, requests[i].data, requests[i].we);
     }
+
+    printf("\n#### RESULT ####\n\n");
+    printf("Cycles: %lu\n", result.cycles);
+    printf("Hits: %lu\n", result.hits);
+    printf("Misses: %lu\n", result.misses);
+    printf("Primitive Gate Count: %lu\n\n", result.primitiveGateCount);
+    printf("################\n");
 
     fflush(stdout);
 

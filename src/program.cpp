@@ -99,9 +99,11 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
         sc_close_vcd_trace_file(trace);
     }
 
-    // Construct the result structure
     Result res;
-    // Populate res with meaningful data here
+    res.cycles = cpu_unit.elapsed_cycles;
+    res.hits = 0;
+    res.misses = 0;
+    res.primitiveGateCount = 0;
     return res;
 }
 
