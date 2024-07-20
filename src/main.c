@@ -69,8 +69,14 @@ struct Uint32_and_endptr string_to_uint32_and_mov_str(const char *str) {
 
 size_t countlines(char *filename) {
     // count the number of lines in the file called filename
-    FILE *program_file;
+    FILE *program_file = NULL;
     program_file = fopen(filename, "r");
+
+    if (!program_file) {
+        fprintf(stderr, "Error opening file (1)\n");
+        exit(EXIT_FAILURE);
+    }
+
     char *line = NULL;
     size_t len = 0;
     __ssize_t read;
@@ -87,8 +93,14 @@ size_t countlines(char *filename) {
 }
 
 struct Request *read_req_from_file(const char *program_file_name, size_t lines) {
-    FILE *program_file;
+    FILE *program_file = NULL;
     program_file = fopen(program_file_name, "r");
+
+    if (!program_file) {
+        fprintf(stderr, "Error opening file (2)\n");
+        exit(EXIT_FAILURE);
+    }
+
     char *line = NULL;
     size_t len = 0;
     __ssize_t read;
@@ -111,7 +123,7 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
         } else if (line[0] == 'R') {
             we = 0;
         } else {
-            printf("Error in file (1)\n");
+            fprintf(stderr, "Error in file (1)\n");
             free(requests);
             fclose(program_file);
             exit(EXIT_FAILURE);
@@ -119,7 +131,7 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
 
         line++;
         if (line[0] != ',') {
-            printf("Error in file (2)\n");
+            fprintf(stderr, "Error in file (2)\n");
             free(requests);
             fclose(program_file);
             exit(EXIT_FAILURE);
@@ -133,14 +145,14 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
         if (we == 0) {
             // Different line break chars: 0xA = LF, 0xD = CR
             if (line[0] != 0xA && line[0] != 0xD && line[0] != '\0') {
-                printf("Error in file (3)\n");
+                fprintf(stderr, "Error in file (3)\n");
                 free(requests);
                 fclose(program_file);
                 exit(EXIT_FAILURE);
             }
         } else {
             if (line[0] != ',') {
-                printf("Error in file (4)");
+                fprintf(stderr, "Error in file (4)");
                 free(requests);
                 fclose(program_file);
                 exit(EXIT_FAILURE);
@@ -152,7 +164,7 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
 
             // Different line break chars: 0xA = LF, 0xD = CR
             if (line[0] != 0xA && line[0] != 0xD && line[0] != '\0') {
-                printf("Error in file (5)\n");
+                fprintf(stderr, "Error in file (5)\n");
                 free(requests);
                 fclose(program_file);
                 exit(EXIT_FAILURE);
@@ -183,8 +195,8 @@ int main(int argc, char *argv[]) {
     char *program_file_name = NULL;
 
     if (argc < 2) {
-        printf("you need to parse the file name that contains the program.\n");
-        printf("For more information use --help\n");
+        fprintf(stderr, "you need to parse the file name that contains the program.\n");
+        fprintf(stderr, "For more information use --help\n");
         return 0;
     }
 
@@ -196,47 +208,47 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[i], "--cacheline-size") == 0) {
             i++;
             if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
-                printf("Cacheline size not provided or invalid\n");
-                printf("For more information use --help\n");
+                fprintf(stderr,"Cacheline size not provided or invalid\n");
+                fprintf(stderr,"For more information use --help\n");
                 return 0;
             }
             cacheline_size = atoi(argv[i]);
         } else if (strcmp(argv[i], "--cachelines") == 0) {
             i++;
             if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
-                printf("Cachelines not provided or invalid\n");
-                printf("For more information use --help\n");
+                fprintf(stderr, "Cachelines not provided or invalid\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             cachelines = atoi(argv[i]);
         } else if (strcmp(argv[i], "--cache-latency") == 0) {
             i++;
             if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
-                printf("Cache latency not provided or invalid\n");
-                printf("For more information use --help\n");
+                fprintf(stderr, "Cache latency not provided or invalid\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             cachelatancy = atoi(argv[i]);
         } else if (strcmp(argv[i], "--memory-latency") == 0) {
             i++;
             if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
-                printf("Memory latency not provided or invalid\n");
-                printf("For more information use --help\n");
+                fprintf(stderr, "Memory latency not provided or invalid\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             memorylatancy = atoi(argv[i]);
         } else if (strcmp(argv[i], "--cycles") == 0 || strcmp(argv[i], "-c") == 0) {
             i++;
             if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
-                printf("Cycles not provided or invalid\n");
-                printf("For more information use --help\n");
+                fprintf(stderr, "Cycles not provided or invalid\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             cycles = atoi(argv[i]);
         } else if (strncmp(argv[i], "--tf=", 5) == 0) {
             if (strlen(argv[i]) <= 5) {
-                printf("Output file not provided or invalid\n");
-                printf("For more information use --help\n");
+                fprintf(stderr, "Output file not provided or invalid\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             tf = argv[i] + 5;
@@ -258,34 +270,27 @@ int main(int argc, char *argv[]) {
                    "output file will be written\n");
             return 0;
         } else if (strncmp(argv[i], "-", 1) == 0) {
-            printf("Option unknown: %s\n", argv[i]);
-            printf("For more information use --help\n");
+            fprintf(stderr, "Option unknown: %s\n", argv[i]);
+            fprintf(stderr, "For more information use --help\n");
             return 0;
         } else {
             if (program_file_name != NULL) {
-                printf("To many arguments given\n");
-                printf("For more information use --help\n");
+                fprintf(stderr, "To many arguments given\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             program_file_name = argv[i];
         }
     }
     if (program_file_name == NULL) {
-        printf("you need to parse the file name that contains the program.\n");
-        printf("For more information use --help\n");
+        fprintf(stderr, "you need to parse the file name that contains the program.\n");
+        fprintf(stderr, "For more information use --help\n");
         return 0;
     }
 
     size_t numRequests = countlines(program_file_name);
 
     struct Request *requests = read_req_from_file(program_file_name, numRequests);
-
-    run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests,
-                   tf);
-
-    for (int i = 0; i < numRequests; i++) {
-        printf("request%i: addr %u, data %u, we %i\n", i, requests[i].addr, requests[i].data, requests[i].we);
-    }
 
     printf("numRequests: %lu\n", numRequests);
     printf("cycles: %i \n", cycles);
@@ -296,6 +301,13 @@ int main(int argc, char *argv[]) {
     printf("memorylatancy: %i \n", memorylatancy);
     printf("tf: %s \n", tf);
     printf("program_file_name: %s \n", program_file_name);
+
+    run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests,
+                   tf);
+
+    for (int i = 0; i < numRequests; i++) {
+        printf("request%i: addr %u, data %u, we %i\n", i, requests[i].addr, requests[i].data, requests[i].we);
+    }
 
     fflush(stdout);
 
