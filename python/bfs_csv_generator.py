@@ -37,7 +37,7 @@ def bfs(graph, start, node_amount):
 		queue_pointer += 1
 
 		connected_nodes.append(node)
-		cache_requests.append(["W", node_amount * node_amount + connected_pointer])
+		cache_requests.append(["W", node_amount * node_amount + connected_pointer, node])
 		connected_pointer += 1
 
 		for next in graph[node]:
@@ -50,7 +50,7 @@ def bfs(graph, start, node_amount):
 				cache_requests.append(["W", node_amount * node_amount + next, 1])
 
 				queue.append(next)
-				cache_requests.append(["W", node_amount * node_amount + node_amount + queue_pointer])
+				cache_requests.append(["W", node_amount * node_amount + node_amount + queue_pointer, next])
 				queue_pointer += 1
 
 	return connected_nodes

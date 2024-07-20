@@ -99,6 +99,35 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
         sc_close_vcd_trace_file(trace);
     }
 
+    /// Calculation of primitive gate count -> transistors
+    /// Assumptions: AND-Gate = 6 transistors, XOR-Gate = 10 transistors, 1 bit of SRAM = 6 transistors
+    int offset_bits = log2(cacheLineSize/4);
+    int index_bits = log2(cacheLines);
+    int tag_bits = 0;
+    if (directMapped) {
+        tag_bits = 32 - index_bits - offset_bits;
+    } else {
+        tag_bits = 32 - offset_bits;
+    };
+    /// SRAM cells per cache line = tag & data bits
+    size_t gate_count = cacheLines * (6 * (tag_bits + 8 * cacheLineSize));
+    /// Comparator for tags in each cache line (XOR/n + n-1 AND) + AND-Gate for all data bits of cache-line if comparison is successful
+    gate_count = gate_count + cacheLines * ((tag_bits * 10 + (tag - 1) * 6) + cacheLineSize * 8 * 6);
+    /// Offset mask once for result of search -> n AND & log2(CacheLines) AND
+    gate_count = gate_count + 6 * (cacheLineSize * 8 + log2(cacheLines));
+    /// Write mechanism to whole cache line -> AND for tag- & data-bits
+    gate_count = gate_count + cacheLines * (tag_bits + cacheLineSize * 8) * 6;
+    if (directMapped) {
+        /// Index selection by index_bits * AND gates for each cache line
+        gate_count = gate_count + cacheLines * index_bits * 6;
+    } else {
+        /// Shift registers with log2(cacheLines) bits for hardware-LRU-implementation + ~20 transistors for increment/decrement of registers
+        gate_count = gate_count + cacheLines * (log2(cacheLines) * 6 + 20);
+        /// Comparator logic for shift registers -> n XOR gates & n-1 AND gates per shifting register
+        gate_count = gate_count + cacheLines * (10 * log2(cacheLines) + (log2(cacheLines) - 1) * 6);
+    }
+
+
     Result res;
     res.cycles = cpu_unit.elapsed_cycles;
     res.hits = 0;
