@@ -1,5 +1,5 @@
-#ifndef CACHE_LINE_DM_HPP
-#define CACHE_LINE_DM_HPP
+#ifndef CACHE_LINE_HPP
+#define CACHE_LINE_HPP
 
 #include <systemc.h>
 using namespace sc_core;
@@ -20,7 +20,7 @@ using namespace sc_core;
  * hit: bool - Indicates if a hit occured for the current tag_in
  * data_out: vector of sc_dt::sc_uint<32> - Vector with currently stored 32bit data blocks, size is cache line size / 4
  */
-SC_MODULE(CACHE_LINE_DM) {
+SC_MODULE(CACHE_LINE) {
     /// Input
     sc_in<unsigned int> tag_in;
     sc_in<unsigned int> trigger;
@@ -71,13 +71,13 @@ SC_MODULE(CACHE_LINE_DM) {
     }
 
     /// Cache line destructor
-    ~CACHE_LINE_DM() {
+    ~CACHE_LINE() {
         std::cout << "delete cache line" << std::endl;
         delete[] data;  // Correct memory cleanup
     }
 
     /// SC_HAS_PROCESS declaration
-    SC_HAS_PROCESS(CACHE_LINE_DM);
+    SC_HAS_PROCESS(CACHE_LINE);
 
     /**
      * Cache line constructor
@@ -86,7 +86,7 @@ SC_MODULE(CACHE_LINE_DM) {
      * Assignment of process() as SC_METHOD
      * Sensitivity for tag_in, tigger signals
      */
-    CACHE_LINE_DM(sc_module_name name, int cache_line_width)
+    CACHE_LINE(sc_module_name name, int cache_line_width)
         : sc_module(name), cache_line_width(cache_line_width), tag(-1), data{}, data_out("data_out", cache_line_width / 4) {
         data = new uint32_t[cache_line_width / 4];  // Correct memory allocation
         for (int i = 0; i < cache_line_width / 4; i++) {

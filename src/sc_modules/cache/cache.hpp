@@ -2,7 +2,7 @@
 #define CACHE_HPP
 
 #include <systemc.h>
-#include "../cache_line/cache_line_dm.hpp"
+#include "../cache_line/cache_line.hpp"
 using namespace sc_core;
 
 // cache_line_width in bits
@@ -52,7 +52,7 @@ SC_MODULE(CACHE) {
     int num_cache_lines;
     unsigned int seq;
 
-    CACHE_LINE_DM** cache_lines;
+    CACHE_LINE** cache_lines;
 
     /**
      * SystemC process method
@@ -137,10 +137,10 @@ SC_MODULE(CACHE) {
         tag_out.init(num_cache_lines);
 
         /// Initialize cache lines
-        cache_lines = new CACHE_LINE_DM*[num_cache_lines];
+        cache_lines = new CACHE_LINE*[num_cache_lines];
 
         for (int i = 0; i < num_cache_lines; ++i) {
-            cache_lines[i] = new CACHE_LINE_DM(sc_gen_unique_name("cache_line"), cache_line_width);
+            cache_lines[i] = new CACHE_LINE(sc_gen_unique_name("cache_line"), cache_line_width);
             cache_lines[i]->tag_in(tag_in[i]);
             cache_lines[i]->hit(hit[i]);
             cache_lines[i]->trigger(trigger[i]);

@@ -3,7 +3,7 @@
 #include "../src/sc_modules/storage.hpp"
 #include "../src/sc_modules/cpu_unit.hpp"
 #include "../src/sc_modules/cache_unit/cache_unit.hpp"
-#include "../src/sc_modules/cache_line/cache_line_dm.hpp"
+#include "../src/sc_modules/cache_line/cache_line.hpp"
 #include "../src/project.hpp"
 
 // class CPU_Tests : public ::testing::Test {
@@ -70,7 +70,7 @@
 // class Cache_Line_Tests : public ::testing::Test {
 // protected:
 //     // Static attributes to be used in tests
-//     static CACHE_LINE_DM* cache_line;
+//     static CACHE_LINE* cache_line;
 //     static sc_vector<sc_signal<sc_uint<32>>> data_out;
 //     static sc_signal<unsigned int> tag_in;
 //     static sc_signal<bool> hit;
@@ -79,7 +79,7 @@
 // public:
 //     // SetUpTestSuite method to initialize attributes
 //     static void SetUpTestSuite() {
-//         cache_line = new CACHE_LINE_DM("cache_line", 16);
+//         cache_line = new CACHE_LINE("cache_line", 16);
 //         for(int i = 0; i < 4; i++){
 //             cache_line->data_out[i](data_out[i]);
 //         }
@@ -108,16 +108,16 @@ protected:
     static sc_vector<sc_signal<uint32_t>> tag_out;
 
     // Cache line modules
-    static CACHE_LINE_DM** cache_lines;
+    static CACHE_LINE** cache_lines;
 
     // Initialize the test environment
     void SetUp() override {
         // Allocate memory for cache lines
-        cache_lines = new CACHE_LINE_DM*[num_cache_lines];
+        cache_lines = new CACHE_LINE*[num_cache_lines];
 
         // Initialize cache lines
         for (int i = 0; i < num_cache_lines; ++i) {
-            cache_lines[i] = new CACHE_LINE_DM(sc_gen_unique_name("cache_line"), cache_line_width);
+            cache_lines[i] = new CACHE_LINE(sc_gen_unique_name("cache_line"), cache_line_width);
             cache_lines[i]->tag_in(tag_in[i]);
             cache_lines[i]->hit(hit[i]);
             for (int j = 0; j < cache_line_width / 4; ++j) {

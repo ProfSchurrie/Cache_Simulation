@@ -1,9 +1,7 @@
 #ifndef CACHE_UNIT_HPP
 #define CACHE_UNIT_HPP
 
-#include <string>
 #include <systemc.h>
-#include "../cache_line/cache_line_dm.hpp"
 #include "../storage.hpp"
 #include "../../LRUQueue.hpp"
 #include "../cache/cache.hpp"

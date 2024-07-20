@@ -2,7 +2,7 @@
 #include <gtest/gtest.h>
 #include <systemc.h>
 // #include "../src/sc_modules/storage.hpp"
-#include "../src/sc_modules/cache_line/cache_line_dm.hpp"
+#include "../src/sc_modules/cache_line/cache_line.hpp"
 // #include "../src/sc_modules/cache_unit/cache_unit.hpp"
 // #include "../src/project.hpp"
 //#include "test_suits.h"
@@ -143,7 +143,7 @@ protected:
     sc_vector<sc_vector<sc_signal<sc_dt::sc_uint<32>>>> data_out;
     sc_vector<sc_signal<uint32_t>> tag_out;
 
-    CACHE_LINE_DM** cache_lines;
+    CACHE_LINE** cache_lines;
 
     void SetUp() override {
         tag_in.init(num_cache_lines);
@@ -154,10 +154,10 @@ protected:
         }
         tag_out.init(num_cache_lines);
 
-        cache_lines = new CACHE_LINE_DM*[num_cache_lines];
+        cache_lines = new CACHE_LINE*[num_cache_lines];
 
         for (int i = 0; i < num_cache_lines; ++i) {
-            cache_lines[i] = new CACHE_LINE_DM(sc_gen_unique_name("cache_line"), cache_line_width);
+            cache_lines[i] = new CACHE_LINE(sc_gen_unique_name("cache_line"), cache_line_width);
             cache_lines[i]->tag_in(tag_in[i]);
             cache_lines[i]->hit(hit[i]);
             for (int j = 0; j < cache_line_width / 4; ++j) {
@@ -202,7 +202,7 @@ TEST_F(Cache_Line_Tests, MultipleCacheLines) {
     }
 }
 // Definition of static members
-// CACHE_LINE_DM* Cache_Line_Tests::cache_line = nullptr;
+// CACHE_LINE* Cache_Line_Tests::cache_line = nullptr;
 // sc_vector<sc_signal<sc_uint<32>>> Cache_Line_Tests::data_out("data_out", 4);
 // sc_signal<unsigned int> Cache_Line_Tests::tag_in;
 // sc_signal<bool> Cache_Line_Tests::hit;
