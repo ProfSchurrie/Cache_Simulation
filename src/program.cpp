@@ -12,7 +12,92 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
                                      numRequests, requests);
     cpu_unit.clk.bind(clk);
 
+    sc_trace_file *trace;
+    if (tracefile != nullptr) {
+        trace = sc_create_vcd_trace_file(tracefile);
+        sc_trace(trace, clk, "clk");
+
+        // cpu unit
+        sc_trace(trace, cpu_unit.address, "cpu_unit_address");
+        sc_trace(trace, cpu_unit.data_in, "cpu_unit_data_in");
+        sc_trace(trace, cpu_unit.data_out, "cpu_unit_data_out");
+        sc_trace(trace, cpu_unit.we, "cpu_unit_we");
+        sc_trace(trace, cpu_unit.hit, "cpu_unit_hit");
+
+        // cache unit
+        sc_trace(trace, cpu_unit.cache_unit->we_in, "cache_unit_we_in");
+        sc_trace(trace, cpu_unit.cache_unit->addr_in, "cache_unit_addr_in");
+        sc_trace(trace, cpu_unit.cache_unit->data_in, "cache_unit_data_in");
+        sc_trace(trace, cpu_unit.cache_unit->cache_hits, "cache_unit_cache_hits");
+        sc_trace(trace, cpu_unit.cache_unit->index_in, "cache_unit_index_in");
+        sc_trace(trace, cpu_unit.cache_unit->data_out, "cache_unit_data_out");
+        sc_trace(trace, cpu_unit.cache_unit->hit_out, "cache_unit_hit_out");
+        sc_trace(trace, cpu_unit.cache_unit->read_out, "cache_unit_read_out");
+        sc_trace(trace, cpu_unit.cache_unit->cache_trigger_out, "cache_unit_cache_trigger_out");
+        sc_trace(trace, cpu_unit.cache_unit->ri, "cache_unit_ri");
+        sc_trace(trace, cpu_unit.cache_unit->index_out, "cache_unit_index_out");
+        sc_trace(trace, cpu_unit.cache_unit->addr_out, "cache_unit_addr_out");
+        sc_trace(trace, cpu_unit.cache_unit->we_out, "cache_unit_we_out");
+
+        for (int i = 0; i < cacheLineSize / 4; ++i) {
+            sc_trace(trace, cpu_unit.cache_unit->memline_in[i], "cache_unit_memline_in_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->cache_data_out[i], "cache_unit_cache_data_out_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->memline_out[i], "cache_unit_memline_out_" + std::to_string(i));
+        }
+
+        // cache
+        sc_trace(trace, cpu_unit.cache_unit->cache->tag, "cache_tag");
+        sc_trace(trace, cpu_unit.cache_unit->cache->index_in, "cache_index_in");
+        sc_trace(trace, cpu_unit.cache_unit->cache->trigger_in, "cache_trigger_in");
+        sc_trace(trace, cpu_unit.cache_unit->cache->ri, "cache_ri");
+        sc_trace(trace, cpu_unit.cache_unit->cache->hit_out, "cache_hit_out");
+        sc_trace(trace, cpu_unit.cache_unit->cache->index_out, "cache_index_out");
+
+        for (int i = 0; i < cacheLineSize / 4; ++i) {
+            sc_trace(trace, cpu_unit.cache_unit->cache->my_data_out[i], "cache_my_data_out_" + std::to_string(i));
+        }
+
+        for (int i = 0; i < cacheLines; ++i) {
+            sc_trace(trace, cpu_unit.cache_unit->cache->hit[i], "cache_hit_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->cache->tag_in[i], "cache_tag_in_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->cache->trigger[i], "cache_trigger_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->cache->tag_out[i], "cache_tag_out_" + std::to_string(i));
+
+            for (int j = 0; j < cacheLineSize / 4; ++j) {
+                sc_trace(trace, cpu_unit.cache_unit->cache->data_out[i][j],
+                         "cache_data_out_" + std::to_string(i) + "_" + std::to_string(j));
+            }
+
+            // cache line
+            sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->tag_in,
+                     "cache_line_" + std::to_string(i) + "_tag_in");
+            sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->trigger,
+                     "cache_line_" + std::to_string(i) + "_trigger");
+            sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->hit,
+                     "cache_line_" + std::to_string(i) + "_hit");
+            sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->tag_out, "cache_line_" + std::to_string(i) + "_tag_out");
+
+            for (int j = 0; j < cacheLineSize / 4; ++j) {
+                sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->data_out[j],
+                         "cache_line_" + std::to_string(i) + "_data_out_" + std::to_string(j));
+            }
+        }
+
+        // storage
+        sc_trace(trace, cpu_unit.cache_unit->storage->address_in, "storage_address_in");
+        sc_trace(trace, cpu_unit.cache_unit->storage->we, "storage_we");
+
+        for (int i = 0; i < cacheLineSize / 4; ++i) {
+            sc_trace(trace, cpu_unit.cache_unit->storage->data[i], "storage_data_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->storage->result[i], "storage_result_" + std::to_string(i));
+        }
+    }
+
     sc_start(cycles * 1, SC_NS);
+
+    if (tracefile != nullptr) {
+        sc_close_vcd_trace_file(trace);
+    }
 
     // Construct the result structure
     Result res;
