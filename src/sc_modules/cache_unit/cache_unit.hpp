@@ -143,7 +143,7 @@ struct Cache_Unit : public sc_module {
 
     /**
      * Method for a read operation from a cache line by index and tag
-     * @param: index: int - Index in cache of cache line to read
+     * @param index: int - Index in cache of cache line to read
      * @param tag: int - Tag of cache line to read
      * @return line_vector: uint32_t* - Data of the cache line
      */
@@ -165,7 +165,7 @@ struct Cache_Unit : public sc_module {
 
     /**
      * Method for a write operation to a cache line by its index
-     * @param: index: int - Index to write data to
+     * @param index: int - Index to write data to
      * @param new_line: uint32 - Data to be written on the cache line
      * @param tag: int - Tag of the operation data, has to be written to the cache
      */
@@ -177,7 +177,7 @@ struct Cache_Unit : public sc_module {
 
     /**
      * Method for a write operation to memory by address
-     * @param: addr: uint32_t - Address of data to be written to memory
+     * @param addr: uint32_t - Address of data to be written to memory
      * @param line: uint32_t* - Data to be written to memory
      */
     void write_to_mem(uint32_t addr, uint32_t* line) {
