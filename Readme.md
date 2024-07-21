@@ -58,7 +58,7 @@ Nachfolgender Befehl simuliert den Speicherzugriff von BFS mit 150 Knoten auf ei
 - Sebastian Dohmen:
   - Implementierung `CACHE_LINE`, `Cache_Unit`
   - Implementierung `BFS` Generator
-  - Dokumentation/Kommentare
+  - Dokumentation, Schaltkreisanalyse (Diagramm)
   - Literaturrecherche
 - Benjamin Schmitz:
   - Implementierung `MEMORY`, `LRUQueue`, `CPU_UNIT`, `Makefile`, Anbindung C-Rahmenprogramm and C++-Programm
