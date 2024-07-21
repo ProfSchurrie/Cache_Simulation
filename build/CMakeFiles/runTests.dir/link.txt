@@ -1,1 +1,0 @@
-/usr/bin/c++ -g CMakeFiles/runTests.dir/tests/test_modules.cpp.o -o runTests   -L/usr/local/systemc/lib-linux64  -Wl,-rpath,/usr/local/systemc/lib-linux64 /usr/local/lib/libgtest.a /usr/local/lib/libgtest_main.a -lpthread /usr/local/systemc/lib-linux64/libsystemc.so 
