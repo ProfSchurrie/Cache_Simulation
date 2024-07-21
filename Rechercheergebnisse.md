@@ -11,7 +11,7 @@
   - Daten können in beliebigen Zeilen liegen
   - Aufwändige Suche nach dem Element für Ersetzung (in unserer Aufgabe: LRU)
   - Hohe Hardware-Komplexität aufgrund der Verarbeitungslogik und wegen der Ersetzung
-  - voll assoziative Caches teuer und daher meist klein
+  - Voll assoziative Caches teuer und daher meist klein
 
 ---
 
@@ -21,6 +21,13 @@
 (Giceva)
 
 Diese Werte sind vergleichbar zu Messdaten auf einem Apple M1 Prozessor (https://www.7-cpu.com/cpu/Apple_M1.html).
+
+### Beispiel marktüblichen Cachings: Intel i7 4790 (Nakamoto)
+
+- 64 KB L1 Cache: 32 KB Befehls- & 32 KB Datencache
+  - Für uns relevant: 32 KB Datencache
+  - Typische Cache Line Größe: 64 Byte
+  - 32 KB/64 Byte = 500 Cache Lines bei einem direct-mapped oder voll-assoziativen Cache
 
 ## Cache-Architektur
 
@@ -55,3 +62,5 @@ Finley, Thomas. Cache. Mai 2000, https://www.cs.cornell.edu/~tomf/notes/cps104/c
 Giceva, Jana. Data Processing on Modern Hardware - Lecture 2: Cache awareness. https://db.in.tum.de/teaching/ss23/dataprocessingonmodernhardware/MH_2.pdf. Zugegriffen 23. Juni 2024.
 
 Harris, David Money, und Sarah L. Harris. Digital Design and Computer Architecture. 2. Aufl., Morgan Kaufmann, 2013.
+
+Nakamoto, Aoi. W-Shield: Protection against Cryptocurrency Wallet Credential Stealing. WSPEC 2018
