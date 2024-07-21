@@ -2,9 +2,9 @@
 #define CACHE_UNIT_HPP
 
 #include <systemc.h>
-#include "../memory.hpp"
 #include "../../LRUQueue.hpp"
 #include "../cache/cache.hpp"
+#include "../memory.hpp"
 using namespace sc_core;
 
 /**
@@ -96,12 +96,11 @@ struct Cache_Unit : public sc_module {
      * Assignment of process() as SC_METHOD
      * Sensitivity for we_in, addr_in, data_in signals
      */
-    Cache_Unit(sc_module_name name, int cacheline_size, int cacheline_amount, unsigned memorylatency, unsigned cachelatency,
-               int offset_bits, int index_bits, bool isDirectMapped) :
-        sc_module(name), cacheline_size(cacheline_size), cacheline_amount(cacheline_amount), memorylatency(memorylatency), cachelatency(cachelatency),
-        offset_bits(offset_bits), index_bits(index_bits), seq(1),
-        memline_in("memline_in", cacheline_size / 4),
-         memline_out("memline_out", cacheline_size / 4),
+    Cache_Unit(sc_module_name name, int cacheline_size, int cacheline_amount, unsigned memorylatency,
+               unsigned cachelatency, int offset_bits, int index_bits, bool isDirectMapped) :
+        sc_module(name), cacheline_size(cacheline_size), cacheline_amount(cacheline_amount),
+        memorylatency(memorylatency), cachelatency(cachelatency), offset_bits(offset_bits), index_bits(index_bits),
+        seq(1), memline_in("memline_in", cacheline_size / 4), memline_out("memline_out", cacheline_size / 4),
         memory(nullptr), cache_data_out("cache_data_out", cacheline_size / 4), isDirectMapped(isDirectMapped) {
 
         /// Initialize Cache module
@@ -150,16 +149,16 @@ struct Cache_Unit : public sc_module {
      * @param tag: int - Tag of cache line to read
      * @return line_vector: uint32_t* - Data of the cache line
      */
-    uint32_t* read_from_cacheline(int index, int tag) {
+    uint32_t *read_from_cacheline(int index, int tag) {
         std::cout << "Reading: " << index << " with tag: " << std::hex << tag << " from cache" << std::endl;
         seq++;
         read_out.write(tag);
         index_out.write(index);
         cache_trigger_out.write(seq);
-        wait(2,SC_NS);
+        wait(2, SC_NS);
 
         // Select cacheline at index and retrieve if cache_hit occurred
-        uint32_t* line_vector = new uint32_t[cacheline_size / 4];
+        uint32_t *line_vector = new uint32_t[cacheline_size / 4];
         for (int i = 0; i < cacheline_size / 4; i++) {
             line_vector[i] = cache_data_out[i].read();
         }
@@ -172,7 +171,7 @@ struct Cache_Unit : public sc_module {
      * @param new_line: uint32 - Data to be written on the cache line
      * @param tag: int - Tag of the operation data, has to be written to the cache
      */
-    void write_to_cacheline(int index, uint32_t* new_line, int tag) {
+    void write_to_cacheline(int index, uint32_t *new_line, int tag) {
         std::cout << "Writing: " << index << " to cache with tag: " << std::hex << tag << std::endl;
         printCacheLineArr(new_line);
         cache->update(tag, new_line, index);
@@ -183,7 +182,7 @@ struct Cache_Unit : public sc_module {
      * @param addr: uint32_t - Address of data to be written to memory
      * @param line: uint32_t* - Data to be written to memory
      */
-    void write_to_mem(uint32_t addr, uint32_t* line) {
+    void write_to_mem(uint32_t addr, uint32_t *line) {
         std::cout << "Writing: " << std::hex << addr << " to mem" << std::endl;
         printCacheLineArr(line);
         for (int i = 0; i < cacheline_size / 4; i++) {
@@ -191,7 +190,7 @@ struct Cache_Unit : public sc_module {
         }
         addr_out.write(addr);
         we_out.write(1);
-        wait(1,SC_NS);
+        wait(1, SC_NS);
     }
 
     /**
@@ -199,12 +198,12 @@ struct Cache_Unit : public sc_module {
      * @param: addr: uint32_t - Address of data to read
      * @return line: uint32_t* - Data for cache line read from memory
      */
-    uint32_t* read_from_mem(uint32_t addr) {
+    uint32_t *read_from_mem(uint32_t addr) {
         std::cout << "Reading: " << std::hex << addr << " from mem" << std::endl;
         addr_out.write(addr);
         we_out.write(0);
-        wait(1,SC_NS);
-        uint32_t* line = new uint32_t[cacheline_size / 4];
+        wait(1, SC_NS);
+        uint32_t *line = new uint32_t[cacheline_size / 4];
         for (int i = 0; i < cacheline_size / 4; i++) {
             line[i] = memline_in[i].read();
         }
@@ -226,9 +225,11 @@ struct Cache_Unit : public sc_module {
             //     wait(SC_ZERO_TIME);
             // }
 
-            /// Determine index by cache type -> index bits for direct-mapped, iteration of cache line tags for fully-associative
+            /// Determine index by cache type -> index bits for direct-mapped, iteration of cache line tags for
+            /// fully-associative
             std::cout << std::endl;
-            std::cout << "Cache unit received: addr: " << std::hex << addr_in.read() << " we: " << we_in.read() << " data: " << data_in.read() << std::endl;
+            std::cout << "Cache unit received: addr: " << std::hex << addr_in.read() << " we: " << we_in.read()
+                      << " data: " << data_in.read() << std::endl;
 
             int offset;
             if (offset_bits <= 0) {
@@ -247,7 +248,7 @@ struct Cache_Unit : public sc_module {
                 seq++;
                 cache_trigger_out.write(seq);
                 ri.write(true);
-                wait(2,SC_NS);
+                wait(2, SC_NS);
                 ri.write(false);
                 bool hit = cache_hits.read();
                 // Indicates index of line with hit -> -1 if no hit occurred
@@ -256,10 +257,10 @@ struct Cache_Unit : public sc_module {
                 } else {
                     index = lru_queue->getIndexToWriteTo();
                 }
-                lru_queue->access(index, 1337);  // Todo: Implement clocktick instead of placeholder
+                lru_queue->access(index, sc_time_stamp().value());
             }
 
-            uint32_t* line_vector = read_from_cacheline(index, tag);
+            uint32_t *line_vector = read_from_cacheline(index, tag);
             bool cache_hit = cache_hits.read();
             std::cout << "Deducted tag: " << std::hex << tag << " hit: " << cache_hit << std::endl;
 
@@ -269,21 +270,21 @@ struct Cache_Unit : public sc_module {
                 /// WRITE operation
                 if (!cache_hit) {
                     delete[] line_vector;
-                    line_vector = read_from_mem(addr_in.read());  // read line to edit from mem
+                    line_vector = read_from_mem(addr_in.read()); // read line to edit from mem
                 }
-                line_vector[offset] = data_in.read();  // write change to array
-                write_to_cacheline(index, line_vector, tag);  // write changed array back to cacheline
+                line_vector[offset] = data_in.read(); // write change to array
+                write_to_cacheline(index, line_vector, tag); // write changed array back to cacheline
                 /// Write-through
-                write_to_mem(addr_in.read(), line_vector);  // write cacheline back to mem
+                write_to_mem(addr_in.read(), line_vector); // write cacheline back to mem
             } else {
                 /// Read
                 std::cout << "Reading" << std::endl;
                 // READ operation
                 if (!cache_hit) {
                     delete[] line_vector;
-                    line_vector = read_from_mem(addr_in.read());  // read line from mem
+                    line_vector = read_from_mem(addr_in.read()); // read line from mem
                     /// Read-through
-                    write_to_cacheline(index, line_vector, tag);  // write line from mem to cache
+                    write_to_cacheline(index, line_vector, tag); // write line from mem to cache
                 }
                 data_out.write(line_vector[offset]);
             }
@@ -301,7 +302,7 @@ struct Cache_Unit : public sc_module {
      * Method for displaying a cache line in string representation in a human-readable format
      * @param: cachline_arr: uint32_t* - Data of cache line to be printed
      */
-    void printCacheLineArr(uint32_t* cacheline_arr) {
+    void printCacheLineArr(uint32_t *cacheline_arr) {
         std::cout << "Line:" << std::endl;
         for (int i = 0; i < cacheline_size / 4; i++) {
             std::cout << std::hex << cacheline_arr[i] << " ";

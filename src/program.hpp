@@ -4,7 +4,7 @@
 #include "project.hpp"
 
 extern "C" Result run_simulation(int cycles, int directMapped, unsigned cacheLines, unsigned cacheLineSize,
-                                    unsigned cacheLatency, unsigned memoryLatency, size_t numRequests,
-                                    struct Request *requests, const char *tracefile);
+                                 unsigned cacheLatency, unsigned memoryLatency, size_t numRequests,
+                                 struct Request *requests, const char *tracefile);
 
-#endif //PROGRAM_HPP
+#endif // PROGRAM_HPP

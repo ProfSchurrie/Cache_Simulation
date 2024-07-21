@@ -32,7 +32,7 @@ SC_MODULE(CACHE_LINE) {
 
     int cache_line_width;
     uint32_t tag;
-    uint32_t* data;
+    uint32_t *data;
 
     /**
      * SystemC process method
@@ -73,7 +73,7 @@ SC_MODULE(CACHE_LINE) {
     /// Cache line destructor
     ~CACHE_LINE() {
         std::cout << "delete cache line" << std::endl;
-        delete[] data;  // Correct memory cleanup
+        delete[] data; // Correct memory cleanup
     }
 
     /// SC_HAS_PROCESS declaration
@@ -86,9 +86,10 @@ SC_MODULE(CACHE_LINE) {
      * Assignment of process() as SC_METHOD
      * Sensitivity for tag_in, tigger signals
      */
-    CACHE_LINE(sc_module_name name, int cache_line_width)
-        : sc_module(name), cache_line_width(cache_line_width), tag(-1), data{}, data_out("data_out", cache_line_width / 4) {
-        data = new uint32_t[cache_line_width / 4];  // Correct memory allocation
+    CACHE_LINE(sc_module_name name, int cache_line_width) :
+        sc_module(name), cache_line_width(cache_line_width), tag(-1), data{},
+        data_out("data_out", cache_line_width / 4) {
+        data = new uint32_t[cache_line_width / 4]; // Correct memory allocation
         for (int i = 0; i < cache_line_width / 4; i++) {
             data[i] = 0;
             data_out[i].initialize(0);

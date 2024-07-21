@@ -1,5 +1,5 @@
-#include <systemc>
 #include <stdint.h>
+#include <systemc>
 #include "project.hpp"
 #include "program.hpp"
 #include "sc_modules/cpu_unit.hpp"
@@ -10,7 +10,7 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
     sc_clock clk("clk", sc_time(1, SC_NS));
 
     CPU_UNIT cpu_unit("cpu_unit", cycles, directMapped != 0, cacheLines, cacheLineSize, cacheLatency, memoryLatency,
-                                     numRequests, requests);
+                      numRequests, requests);
     cpu_unit.clk.bind(clk);
 
     sc_trace_file *trace;
@@ -76,7 +76,8 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
                      "cache_line_" + std::to_string(i) + "_trigger");
             sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->hit,
                      "cache_line_" + std::to_string(i) + "_hit");
-            sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->tag_out, "cache_line_" + std::to_string(i) + "_tag_out");
+            sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->tag_out,
+                     "cache_line_" + std::to_string(i) + "_tag_out");
 
             for (int j = 0; j < cacheLineSize / 4; ++j) {
                 sc_trace(trace, cpu_unit.cache_unit->cache->cache_lines[i]->data_out[j],
@@ -102,7 +103,7 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
 
     /// Calculation of primitive gate count -> transistors
     /// Assumptions: AND-Gate = 6 transistors, XOR-Gate = 10 transistors, 1 bit of SRAM = 6 transistors
-    int offset_bits = log2(cacheLineSize/4);
+    int offset_bits = log2(cacheLineSize / 4);
     int index_bits = log2(cacheLines);
     int tag_bits = 0;
     if (directMapped) {
@@ -112,7 +113,8 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
     };
     /// SRAM cells per cache line = tag & data bits
     size_t gate_count = cacheLines * (6 * (tag_bits + 8 * cacheLineSize));
-    /// Comparator for tags in each cache line (XOR/n + n-1 AND) + AND-Gate for all data bits of cache-line if comparison is successful
+    /// Comparator for tags in each cache line (XOR/n + n-1 AND) + AND-Gate for all data bits of cache-line if
+    /// comparison is successful
     gate_count = gate_count + cacheLines * ((tag_bits * 10 + (tag_bits - 1) * 6) + cacheLineSize * 8 * 6);
     /// Offset mask once for result of search -> n AND & log2(CacheLines) AND
     gate_count = gate_count + 6 * (cacheLineSize * 8 + log2(cacheLines));
@@ -122,7 +124,8 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
         /// Index selection by index_bits * AND gates for each cache line
         gate_count = gate_count + cacheLines * index_bits * 6;
     } else {
-        /// Shift registers with log2(cacheLines) bits for hardware-LRU-implementation + ~20 transistors for increment/decrement of registers
+        /// Shift registers with log2(cacheLines) bits for hardware-LRU-implementation + ~20 transistors for
+        /// increment/decrement of registers
         gate_count = gate_count + cacheLines * (log2(cacheLines) * 6 + 20);
         /// Comparator logic for shift registers -> n XOR gates & n-1 AND gates per shifting register
         gate_count = gate_count + cacheLines * (10 * log2(cacheLines) + (log2(cacheLines) - 1) * 6);
@@ -139,8 +142,7 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
 
 int sc_main(int argc, char *argv[]) {
     Request requests[22] = {
-        {5, 55, 1},
-        {14, 0, 1}, // Write to address 0x00000004
+        {5, 55, 1},  {14, 0, 1}, // Write to address 0x00000004
         {15, 1, 1}, // Write to address 0x00000008
         {16, 0, 1}, // Write to address 0x0000000C
         {17, 0, 1}, // Write to address 0x00000010

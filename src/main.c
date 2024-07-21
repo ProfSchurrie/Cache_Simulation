@@ -102,7 +102,7 @@ size_t countlines(char *filename) {
     return lines;
 }
 
-char** read_csv_lines(const char* filename, size_t* line_count) {
+char **read_csv_lines(const char *filename, size_t *line_count) {
     FILE *file = fopen(filename, "r");
     if (!file) {
         perror("Failed to open file");
@@ -113,14 +113,14 @@ char** read_csv_lines(const char* filename, size_t* line_count) {
     size_t lines_capacity = 10;
     size_t lines_size = 0;
 
-    char **lines = (char**)malloc(lines_capacity * sizeof(char*));
+    char **lines = (char **)malloc(lines_capacity * sizeof(char *));
     if (!lines) {
         perror("Failed to allocate memory");
         fclose(file);
         return NULL;
     }
 
-    char *buffer = (char*)malloc(buffer_size);
+    char *buffer = (char *)malloc(buffer_size);
     if (!buffer) {
         perror("Failed to allocate buffer");
         fclose(file);
@@ -134,7 +134,7 @@ char** read_csv_lines(const char* filename, size_t* line_count) {
         // Reallocate buffer if the line is too long
         while (buffer[len - 1] != '\n' && !feof(file)) {
             buffer_size *= 2;
-            buffer = (char*)realloc(buffer, buffer_size);
+            buffer = (char *)realloc(buffer, buffer_size);
             if (!buffer) {
                 perror("Failed to reallocate buffer");
                 fclose(file);
@@ -151,7 +151,7 @@ char** read_csv_lines(const char* filename, size_t* line_count) {
 
         if (lines_size >= lines_capacity) {
             lines_capacity *= 2;
-            lines = (char**)realloc(lines, lines_capacity * sizeof(char*));
+            lines = (char **)realloc(lines, lines_capacity * sizeof(char *));
             if (!lines) {
                 perror("Failed to reallocate lines");
                 fclose(file);
@@ -164,7 +164,7 @@ char** read_csv_lines(const char* filename, size_t* line_count) {
             }
         }
 
-        lines[lines_size] = (char*)malloc((len + 1) * sizeof(char));
+        lines[lines_size] = (char *)malloc((len + 1) * sizeof(char));
         if (!lines[lines_size]) {
             perror("Failed to allocate memory for line");
             fclose(file);
@@ -189,12 +189,12 @@ char** read_csv_lines(const char* filename, size_t* line_count) {
 
 struct Request *read_req_from_file(char **file, size_t lines) {
 
-    struct Request *requests = (struct Request *) malloc(lines * sizeof(struct Request));
+    struct Request *requests = (struct Request *)malloc(lines * sizeof(struct Request));
 
     if (!requests) {
         perror("Failed to allocate memory for requests");
 
-        for(int i = 0; i < lines; i++){
+        for (int i = 0; i < lines; i++) {
             free(file[i]);
         }
         free(file);
@@ -203,7 +203,7 @@ struct Request *read_req_from_file(char **file, size_t lines) {
     }
 
     for (int i = 0; i < lines; i++) {
-        char* line = file[i];
+        char *line = file[i];
         uint32_t data = 0;
         // Different line break chars: 0xA = LF, 0xD = CR
         if (line[0] == 0xA || line[0] == 0xD) {
@@ -221,7 +221,7 @@ struct Request *read_req_from_file(char **file, size_t lines) {
         } else {
             fprintf(stderr, "Error in file (1)\n");
 
-            for(int j = 0; j < lines; j++){
+            for (int j = 0; j < lines; j++) {
                 free(file[j]);
             }
             free(file);
@@ -234,7 +234,7 @@ struct Request *read_req_from_file(char **file, size_t lines) {
         if (line[0] != ',') {
             fprintf(stderr, "Error in file (2)\n");
 
-            for(int j = 0; j < lines; j++){
+            for (int j = 0; j < lines; j++) {
                 free(file[j]);
             }
             free(file);
@@ -253,7 +253,7 @@ struct Request *read_req_from_file(char **file, size_t lines) {
             if (line[0] != 0xA && line[0] != 0xD && line[0] != '\0') {
                 fprintf(stderr, "Error in file (3)\n");
 
-                for(int j = 0; j < lines; j++){
+                for (int j = 0; j < lines; j++) {
                     free(file[j]);
                 }
                 free(file);
@@ -265,7 +265,7 @@ struct Request *read_req_from_file(char **file, size_t lines) {
             if (line[0] != ',') {
                 fprintf(stderr, "Error in file (4)\n");
 
-                for(int j = 0; j < lines; j++){
+                for (int j = 0; j < lines; j++) {
                     free(file[j]);
                 }
                 free(file);
@@ -282,7 +282,7 @@ struct Request *read_req_from_file(char **file, size_t lines) {
             if (line[0] != 0xA && line[0] != 0xD && line[0] != '\0') {
                 fprintf(stderr, "Error in file (5)\n");
 
-                for(int j = 0; j < lines; j++){
+                for (int j = 0; j < lines; j++) {
                     free(file[j]);
                 }
                 free(file);
@@ -325,9 +325,9 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[i], "--cacheline-size") == 0) {
             i++;
             if (i == argc || (atoi(argv[i]) == 2 || (!isPowerOf2(atoi(argv[i]))))) {
-                fprintf(stderr,"Cacheline size not provided or invalid\n");
+                fprintf(stderr, "Cacheline size not provided or invalid\n");
                 fprintf(stderr, "Cacheline size must be a power of 2 and at least 4\n");
-                fprintf(stderr,"For more information use --help\n");
+                fprintf(stderr, "For more information use --help\n");
                 return 0;
             }
             cacheline_size = atoi(argv[i]);
@@ -423,8 +423,8 @@ int main(int argc, char *argv[]) {
     printf("tf: %s \n", tf);
     printf("program_file_name: %s \n", program_file_name);
 
-    const struct Result result = run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy, memorylatancy, numRequests, requests,
-                   tf);
+    const struct Result result = run_simulation(cycles, directmapped, cachelines, cacheline_size, cachelatancy,
+                                                memorylatancy, numRequests, requests, tf);
 
     printf("\n#### RESULT ####\n\n");
     printf("Cycles: %lu\n", result.cycles);
@@ -435,7 +435,7 @@ int main(int argc, char *argv[]) {
 
     fflush(stdout);
 
-    for(int i = 0; i < numRequests; i++){
+    for (int i = 0; i < numRequests; i++) {
         free(file[i]);
     }
 

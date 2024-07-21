@@ -31,7 +31,7 @@ SC_MODULE(MEMORY) {
     sc_in<unsigned int> address_in;
     sc_in<bool> we;
 
-    ///Output
+    /// Output
     sc_vector<sc_out<sc_dt::sc_uint<dataWidth>>> result;
 
     std::unordered_map<int, sc_dt::sc_uint<dataWidth>> memory;
@@ -48,10 +48,11 @@ SC_MODULE(MEMORY) {
      * Assignment of process() as SC_METHOD
      * Sensitivity for we, address_in, data signals
      */
-    MEMORY(sc_module_name name, int cache_line_width) : cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {
+    MEMORY(sc_module_name name, int cache_line_width) :
+        cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {
         SC_METHOD(process);
         sensitive << we << address_in;
-        for (auto& d : data) {
+        for (auto &d : data) {
             sensitive << d;
         }
     }
@@ -62,12 +63,12 @@ SC_MODULE(MEMORY) {
      * Lazy initialization of previously unused memory cells with default value 0
      */
     void process() {
-        int offsetBits = log2(cacheline_size/4);
+        int offsetBits = log2(cacheline_size / 4);
         unsigned int mask = ~((1 << offsetBits) - 1);
         int address = address_in.read() & mask;
         std::cout << "recieved we: " << we.read() << " addr: " << std::hex << address << std::endl;
         std::cout << "line:" << std::endl;
-        for(int i = 0; i < data.size(); i++){
+        for (int i = 0; i < data.size(); i++) {
             std::cout << std::hex << data[i].read() << " ";
         }
         std::cout << std::endl;

@@ -52,7 +52,7 @@ SC_MODULE(CACHE) {
     int num_cache_lines;
     unsigned int seq;
 
-    CACHE_LINE** cache_lines;
+    CACHE_LINE **cache_lines;
 
     /**
      * SystemC process method
@@ -62,26 +62,25 @@ SC_MODULE(CACHE) {
         while (true) {
             wait();
             seq++;
-            if(ri){
-                for(int i = 0;i < num_cache_lines;i++){
+            if (ri) {
+                for (int i = 0; i < num_cache_lines; i++) {
                     trigger[i].write(seq);
                     tag_in[i].write(tag.read());
                 }
-                wait(1,SC_NS);
+                wait(1, SC_NS);
                 hit_out.write(false);
-                for(int i = 0;i < num_cache_lines;i++){
-                    if(hit[i].read()){
+                for (int i = 0; i < num_cache_lines; i++) {
+                    if (hit[i].read()) {
                         index_out.write(i);
                         hit_out.write(true);
                         break;
                     }
                 }
-            }
-            else{
+            } else {
                 int index = index_in.read();
                 trigger[index].write(seq);
                 tag_in[index].write(tag.read());
-                wait(1,SC_NS);
+                wait(1, SC_NS);
                 bool c_hit = hit[index].read();
                 hit_out.write(hit[index].read());
                 for (int i = 0; i < cache_line_width / 4; i++) {
@@ -97,9 +96,7 @@ SC_MODULE(CACHE) {
      * @param new_data: uint32_t* - Data assigned to the cache line
      * @param index: int - Index of selected cache line
      */
-    void update(uint32_t new_tag, uint32_t new_data[], int index) {
-        cache_lines[index]->update(new_tag, new_data);
-    }
+    void update(uint32_t new_tag, uint32_t new_data[], int index) { cache_lines[index]->update(new_tag, new_data); }
 
     /// Cache destructor
     ~CACHE() {
@@ -121,15 +118,15 @@ SC_MODULE(CACHE) {
      * Assignment of process() as SC_METHOD
      * Sensitivity for tag_in, tigger signals
      */
-    CACHE(sc_module_name name, int cache_line_width, int num_cache_lines)
-        : cache_line_width(cache_line_width), num_cache_lines(num_cache_lines), seq(5) {
+    CACHE(sc_module_name name, int cache_line_width, int num_cache_lines) :
+        cache_line_width(cache_line_width), num_cache_lines(num_cache_lines), seq(5) {
 
         /// Initialize vectors
         tag_in.init(num_cache_lines);
         hit.init(num_cache_lines);
         data_out.init(num_cache_lines);
         trigger.init(num_cache_lines);
-        my_data_out.init(cache_line_width / 4);  // Initialize my_data_out
+        my_data_out.init(cache_line_width / 4); // Initialize my_data_out
 
         for (int i = 0; i < num_cache_lines; ++i) {
             data_out[i].init(cache_line_width / 4);
@@ -137,7 +134,7 @@ SC_MODULE(CACHE) {
         tag_out.init(num_cache_lines);
 
         /// Initialize cache lines
-        cache_lines = new CACHE_LINE*[num_cache_lines];
+        cache_lines = new CACHE_LINE *[num_cache_lines];
 
         for (int i = 0; i < num_cache_lines; ++i) {
             cache_lines[i] = new CACHE_LINE(sc_gen_unique_name("cache_line"), cache_line_width);

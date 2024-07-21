@@ -69,14 +69,15 @@ SC_MODULE(CPU_UNIT) {
      * Assignment of process() as SC_METHOD
      * Sensitivity for clk signals
      */
-    CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLineSize, int cacheLatency, int memoryLatency,
-             size_t numRequests, Request *requests) :
-        sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines), cacheLineSize(cacheLineSize),
-        cacheLatency(cacheLatency), memoryLatency(memoryLatency), numRequests(numRequests), requests(requests), elapsed_cycles(0), hits(0), misses(0), earlyFinished(false){
-        int offset_bits = log2(cacheLineSize/4);
+    CPU_UNIT(sc_module_name name, int cycles, bool isDirectMapped, int cacheLines, int cacheLineSize, int cacheLatency,
+             int memoryLatency, size_t numRequests, Request *requests) :
+        sc_module(name), cycles(cycles), isDirectMapped(isDirectMapped), cacheLines(cacheLines),
+        cacheLineSize(cacheLineSize), cacheLatency(cacheLatency), memoryLatency(memoryLatency),
+        numRequests(numRequests), requests(requests), elapsed_cycles(0), hits(0), misses(0), earlyFinished(false) {
+        int offset_bits = log2(cacheLineSize / 4);
         int index_bits = log2(cacheLines);
-        cache_unit = new Cache_Unit("cache_unit",cacheLineSize, cacheLines, memoryLatency, cacheLatency, offset_bits,
-                                                   index_bits, isDirectMapped);
+        cache_unit = new Cache_Unit("cache_unit", cacheLineSize, cacheLines, memoryLatency, cacheLatency, offset_bits,
+                                    index_bits, isDirectMapped);
 
         cache_unit->addr_in.bind(address);
         cache_unit->data_in.bind(data_in);
@@ -92,9 +93,7 @@ SC_MODULE(CPU_UNIT) {
      * CPU unit destructor
      * Cleans up dynamically allocated memory
      */
-    ~CPU_UNIT() {
-        delete cache_unit;
-    }
+    ~CPU_UNIT() { delete cache_unit; }
 
     /**
      * SystemC process method
@@ -109,7 +108,7 @@ SC_MODULE(CPU_UNIT) {
                 data_in = requests[i].data;
             }
 
-            wait(10,SC_NS);
+            wait(10, SC_NS);
 
             std::cout << "Result: " << data_out << std::endl;
 
