@@ -191,6 +191,17 @@ struct Request *read_req_from_file(char **file, size_t lines) {
 
     struct Request *requests = (struct Request *) malloc(lines * sizeof(struct Request));
 
+    if (!requests) {
+        perror("Failed to allocate memory for requests");
+
+        for(int i = 0; i < lines; i++){
+            free(file[i]);
+        }
+        free(file);
+
+        exit(EXIT_FAILURE);
+    }
+
     for (int i = 0; i < lines; i++) {
         char* line = file[i];
         uint32_t data = 0;
@@ -209,14 +220,26 @@ struct Request *read_req_from_file(char **file, size_t lines) {
             we = 0;
         } else {
             fprintf(stderr, "Error in file (1)\n");
+
+            for(int j = 0; j < lines; j++){
+                free(file[j]);
+            }
+            free(file);
             free(requests);
+
             exit(EXIT_FAILURE);
         }
 
         line++;
         if (line[0] != ',') {
             fprintf(stderr, "Error in file (2)\n");
+
+            for(int j = 0; j < lines; j++){
+                free(file[j]);
+            }
+            free(file);
             free(requests);
+
             exit(EXIT_FAILURE);
         }
 
@@ -229,13 +252,25 @@ struct Request *read_req_from_file(char **file, size_t lines) {
             // Different line break chars: 0xA = LF, 0xD = CR
             if (line[0] != 0xA && line[0] != 0xD && line[0] != '\0') {
                 fprintf(stderr, "Error in file (3)\n");
+
+                for(int j = 0; j < lines; j++){
+                    free(file[j]);
+                }
+                free(file);
                 free(requests);
+
                 exit(EXIT_FAILURE);
             }
         } else {
             if (line[0] != ',') {
                 fprintf(stderr, "Error in file (4)\n");
+
+                for(int j = 0; j < lines; j++){
+                    free(file[j]);
+                }
+                free(file);
                 free(requests);
+
                 exit(EXIT_FAILURE);
             }
             line++;
@@ -246,7 +281,13 @@ struct Request *read_req_from_file(char **file, size_t lines) {
             // Different line break chars: 0xA = LF, 0xD = CR
             if (line[0] != 0xA && line[0] != 0xD && line[0] != '\0') {
                 fprintf(stderr, "Error in file (5)\n");
+
+                for(int j = 0; j < lines; j++){
+                    free(file[j]);
+                }
+                free(file);
                 free(requests);
+
                 exit(EXIT_FAILURE);
             }
         }
