@@ -37,9 +37,9 @@ Um die Simulation auszuführen, muss zunächst das Programm kompiliert werden.
 make
 ```
 
-Im Anschluss kann die Simulation ausgeführt werden. Im `examples` Ordern liegen verschiedene Dateien, die exemplarisch den Speicherzugriff bei dem BFS- und DFS-Algorithmus simulieren.
+Im Anschluss kann die Simulation ausgeführt werden. Im `examples` Ordner liegen verschiedene Dateien, die exemplarisch den Speicherzugriff bei dem BFS- und DFS-Algorithmus simulieren.
 
-Nachfolgender Befehl simuliert den Speicherzugriff von BFS mit 150 Knoten auf einem direkt abbildenden Cache mit 2 Cachezeilen, die je 8 Byte groß sind. Die Cache-Latenz ist 20 Cycles, die Speicherlatenz ist 100 Cycles.
+Nachfolgender Befehl simuliert den Speicherzugriff von BFS mit 150 Knoten auf einem direkt abbildenden Cache mit 2 Cache-Zeilen, die je 8 Byte groß sind. Die Cache-Latenz ist 20 Cycles, die Speicherlatenz ist 100 Cycles.
 
 ```bash
 ./program examples/bfs_150.csv -c 100000000 --directmapped --cacheline-size 8 --cachelines 2 --cache-latency 20 --memory-latency 100
