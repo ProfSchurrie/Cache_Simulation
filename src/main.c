@@ -242,6 +242,12 @@ struct Request *convert_lines_to_requests(char **lines, size_t num_lines) {
     struct Request *requests = (struct Request *) malloc(num_lines * sizeof(struct Request));
     if (!requests) {
         perror("Failed to allocate memory for requests");
+
+        for (int j = 0; j < num_lines; j++) {
+            free(lines[j]);
+        }
+        free(lines);
+
         exit(EXIT_FAILURE);
     }
 
