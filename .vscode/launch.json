@@ -6,7 +6,7 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/src/main", // Path to the compiled executable
-            "args": ["test.csv"], // Add any command line arguments here
+            "args": ["dfs.csv"], // Add any command line arguments here
             "stopAtEntry": false, // Set to true if you want to stop at the entry point of the program
             "cwd": "${workspaceFolder}",
             "environment": [

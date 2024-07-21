@@ -32,6 +32,15 @@ struct Result run_simulation(int cycles, int directMapped, unsigned cacheLines, 
 }
 #endif
 
+
+bool isPowerOf2(int n) {
+    if (n < 2) {
+        return false;
+    }
+    // A number is a power of 2 if it has exactly one bit set in its binary representation
+    return (n & (n - 1)) == 0;
+}
+
 struct Uint32_and_endptr string_to_uint32_and_mov_str(const char *str) {
     char *endptr;
     errno = 0; // To distinguish success/failure after the call
@@ -207,16 +216,18 @@ int main(int argc, char *argv[]) {
             directmapped = false;
         } else if (strcmp(argv[i], "--cacheline-size") == 0) {
             i++;
-            if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
+            if (i == argc || (atoi(argv[i]) == 2 || (!isPowerOf2(atoi(argv[i]))))) {
                 fprintf(stderr,"Cacheline size not provided or invalid\n");
+                fprintf(stderr, "Cacheline size must be a power of 2 and at least 4\n");
                 fprintf(stderr,"For more information use --help\n");
                 return 0;
             }
             cacheline_size = atoi(argv[i]);
         } else if (strcmp(argv[i], "--cachelines") == 0) {
             i++;
-            if (i == argc || (atoi(argv[i]) == 0 && strcmp(argv[i], "0") != 0)) {
+            if (i == argc || (!isPowerOf2(atoi(argv[i])))) {
                 fprintf(stderr, "Cachelines not provided or invalid\n");
+                fprintf(stderr, "Cachelines must be a power of 2 and at least 2\n");
                 fprintf(stderr, "For more information use --help\n");
                 return 0;
             }

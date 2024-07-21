@@ -1,3 +1,0 @@
-/home/s-ren/Documents/uni/gra/project/gra24cdaproject-g128/build/CMakeFiles/runTests.dir
-/home/s-ren/Documents/uni/gra/project/gra24cdaproject-g128/build/CMakeFiles/edit_cache.dir
-/home/s-ren/Documents/uni/gra/project/gra24cdaproject-g128/build/CMakeFiles/rebuild_cache.dir
