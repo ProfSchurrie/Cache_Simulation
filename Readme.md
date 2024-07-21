@@ -49,6 +49,7 @@ Nachfolgender Befehl simuliert den Speicherzugriff von BFS mit 150 Knoten auf ei
 
 - Mehrere Cache-Layer: Zweite Cache-Instanz statt Memory Manager
 - Simulation des Hintergrundspeichers als Erweiterung des Hauptspeichers
+- n-fach assoziativer Cache als Mittelweg zwischen voll-assoziativ und direkt abbildend
 
 # Aufgabenaufteilung
 
@@ -62,7 +63,7 @@ Nachfolgender Befehl simuliert den Speicherzugriff von BFS mit 150 Knoten auf ei
   - Literaturrecherche
 - Benjamin Schmitz:
   - Implementierung `MEMORY`, `LRUQueue`, `CPU_UNIT`, `Makefile`, Anbindung C-Rahmenprogramm and C++-Programm
-  - Präsentation, `Readme.md`, Schaltkreisanalyse (UML-Diagramm)
+  - Präsentation, `Readme.md`, Schaltkreisanalyse (Diagramm)
   - Auswertung
   - Literaturrecherche
 
