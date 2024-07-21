@@ -89,6 +89,14 @@ SC_MODULE(CPU_UNIT) {
     }
 
     /**
+     * CPU unit destructor
+     * Cleans up dynamically allocated memory
+     */
+    ~CPU_UNIT() {
+        delete cache_unit;
+    }
+
+    /**
      * SystemC process method
      * Executes request by request with the cache unit until no more cycles are left or all requests are processes
      */

@@ -187,9 +187,8 @@ struct Request *read_req_from_file(const char *program_file_name, size_t lines) 
         line = NULL;
         len = 0;
     }
-
-    //free(line);  // Free the last allocated buffer
     fclose(program_file);
+    free(line); 
     return requests;
 }
 
