@@ -139,7 +139,10 @@ struct Cache_Unit : public sc_module {
     /// Cache unit destructor
     ~Cache_Unit() {
         delete memory;
+        delete cache;
+        delete lru_queue;
     }
+
 
     /**
      * Method for a read operation from a cache line by index and tag
