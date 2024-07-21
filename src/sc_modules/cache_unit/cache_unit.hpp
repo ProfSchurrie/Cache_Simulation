@@ -52,7 +52,7 @@ struct Cache_Unit : public sc_module {
     int offset_bits;
     int index_bits;
     bool isDirectMapped;
-    unsigned int seq;
+    int seq;
     /// LRUQueue (only used for FA cache)
     LRUQueue *lru_queue;
 
@@ -219,18 +219,12 @@ struct Cache_Unit : public sc_module {
     void process() {
         while (true) {
             wait();
-            // read_out.write(0);
-            // for (int i = 0; i < cacheline_size / 4; i++) {
-            //     index_out.write(i);
-            //     wait(SC_ZERO_TIME);
-            // }
 
             /// Determine index by cache type -> index bits for direct-mapped, iteration of cache line tags for
             /// fully-associative
             std::cout << std::endl;
             std::cout << "Cache unit received: addr: " << std::hex << addr_in.read() << " we: " << we_in.read()
                       << " data: " << data_in.read() << std::endl;
-
             int offset;
             if (offset_bits <= 0) {
                 offset = 0;
