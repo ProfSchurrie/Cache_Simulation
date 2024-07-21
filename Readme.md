@@ -58,6 +58,7 @@ Nachfolgender Befehl simuliert den Speicherzugriff von BFS mit 150 Knoten auf ei
 - Sebastian Dohmen:
   - Implementierung `CACHE_LINE`, `Cache_Unit`
   - Implementierung `BFS` Generator
+  - Dokumentation/Kommentare
   - Literaturrecherche
 - Benjamin Schmitz:
   - Implementierung `MEMORY`, `LRUQueue`, `CPU_UNIT`, `Makefile`, Anbindung C-Rahmenprogramm and C++-Programm
@@ -74,3 +75,4 @@ Giceva, Jana. Data Processing on Modern Hardware - Lecture 2: Cache awareness. h
 Harris, David Money, und Sarah L. Harris. Digital Design and Computer Architecture. 2. Aufl., Morgan Kaufmann, 2013.
 
 McKee, Sally A. „Reflections on the Memory Wall“. Proceedings of the 1st Conference on Computing Frontiers, ACM, 2004, S. 162. DOI.org (Crossref), https://doi.org/10.1145/977091.977115.
+
