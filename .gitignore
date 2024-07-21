@@ -2,6 +2,7 @@
 
 program
 *.vcd
+analyze.txt
 
 ### C ###
 # Prerequisites
