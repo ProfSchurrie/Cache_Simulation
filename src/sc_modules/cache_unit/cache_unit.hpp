@@ -2,7 +2,7 @@
 #define CACHE_UNIT_HPP
 
 #include <systemc.h>
-#include "../storage.hpp"
+#include "../memory.hpp"
 #include "../../LRUQueue.hpp"
 #include "../cache/cache.hpp"
 using namespace sc_core;
@@ -23,7 +23,7 @@ using namespace sc_core;
  *
  * Modules:
  * cache: CACHE* - Cache module as helper for cache line operations
- * storage: Storage* - Storage module as an abstraction of a real-world memory implementation
+ * memory: Memory* - Memory module as an abstraction of a real-world memory implementation
  *
  * Signals in:
  * we_in: bool - Write-enabled-flag to indicate read/write operation by the CPU unit
@@ -58,7 +58,7 @@ struct Cache_Unit : public sc_module {
 
     /// Modules
     CACHE *cache;
-    STORAGE<32> *storage;
+    MEMORY<32> *memory;
 
     /// Input
     sc_in<bool> we_in;
@@ -92,7 +92,7 @@ struct Cache_Unit : public sc_module {
      * @param offset_bits: int - Number of offset bits
      * @param index_bits: int - Number of index bits, only relevant for direct-mapped cache
      * @param isDirectMapped: bool - True is a direct-mapped cache, false a fully-associative cache
-     * Initializes Cache and Storage module and prefills a LRUQueue with all cache lines
+     * Initializes Cache and Memory module and prefills a LRUQueue with all cache lines
      * Assignment of process() as SC_METHOD
      * Sensitivity for we_in, addr_in, data_in signals
      */
@@ -102,7 +102,7 @@ struct Cache_Unit : public sc_module {
         offset_bits(offset_bits), index_bits(index_bits), seq(1),
         memline_in("memline_in", cacheline_size / 4),
          memline_out("memline_out", cacheline_size / 4),
-        storage(nullptr), cache_data_out("cache_data_out", cacheline_size / 4), isDirectMapped(isDirectMapped) {
+        memory(nullptr), cache_data_out("cache_data_out", cacheline_size / 4), isDirectMapped(isDirectMapped) {
 
         /// Initialize Cache module
         cache = new CACHE("cache", cacheline_size, cacheline_amount);
@@ -117,13 +117,13 @@ struct Cache_Unit : public sc_module {
         }
         ri.write(false);
 
-        /// Initialize Storage module
-        storage = new STORAGE<32>("storage", cacheline_size);
-        storage->address_in(addr_out);
-        storage->we(we_out);
-        for (int i = 0; i < storage->result.size(); i++) {
-            storage->data[i](memline_out[i]);
-            storage->result[i](memline_in[i]);
+        /// Initialize Memory module
+        memory = new MEMORY<32>("memory", cacheline_size);
+        memory->address_in(addr_out);
+        memory->we(we_out);
+        for (int i = 0; i < memory->result.size(); i++) {
+            memory->data[i](memline_out[i]);
+            memory->result[i](memline_in[i]);
         }
 
         /// Prefill LRUQueue with all cachelines -> empty = available
@@ -138,7 +138,7 @@ struct Cache_Unit : public sc_module {
 
     /// Cache unit destructor
     ~Cache_Unit() {
-        delete storage;
+        delete memory;
     }
 
     /**
@@ -212,7 +212,7 @@ struct Cache_Unit : public sc_module {
      * SystemC process method
      * Determines the index relevant for the operation by cache type.
      * Uses helper methods to read & write to cache and implements a write-through and read-through policy
-     * when accessing the storage with helper methods
+     * when accessing the memory with helper methods
      */
     void process() {
         while (true) {

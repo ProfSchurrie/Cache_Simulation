@@ -1,3 +1,3 @@
 # Ausblick
 
-- Mehrere Cache-Layer: Zweite Cache-Instanz statt Storage Manager
+- Mehrere Cache-Layer: Zweite Cache-Instanz statt Memory Manager

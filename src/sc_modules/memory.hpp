@@ -1,5 +1,5 @@
-#ifndef H_STORAGE_HPP
-#define H_STORAGE_HPP
+#ifndef H_MEMORY_HPP
+#define H_MEMORY_HPP
 
 #include <systemc>
 #include <unordered_map>
@@ -7,17 +7,17 @@
 using namespace sc_core;
 
 /**
- * Storage module implementation: Abstraction of a real-world storage architecture
+ * Memory module implementation: Abstraction of a real-world memory architecture
  *
  * Templates:
- * dataWidth: int - Width of singular storage block -> DEFAULT: 32bit
+ * dataWidth: int - Width of singular memory block -> DEFAULT: 32bit
  *
  * Variables:
  * cacheline_size: int - Size of cache line in byte
- * storage: std::unordered_map<int, sc_dt::sc_uint<dataWidth>> - Map<Address, Data> abstracting a storage implementation
+ * memory: std::unordered_map<int, sc_dt::sc_uint<dataWidth>> - Map<Address, Data> abstracting a memory implementation
  *
  * Signals in:
- * data: vector of sc_uint<dataWidth> - Data of a cache line to be placed into the storage
+ * data: vector of sc_uint<dataWidth> - Data of a cache line to be placed into the memory
  * address_in: unsigned int - Memory address for requesting & storing data
  * we: bool - Write-enabled-flag to switch between read/write operations
  *
@@ -25,7 +25,7 @@ using namespace sc_core;
  * result: vector of sc_uint<dataWidth> - Requested data with the width of a cache line
  */
 template <int dataWidth>
-SC_MODULE(STORAGE) {
+SC_MODULE(MEMORY) {
     /// Input
     sc_vector<sc_in<sc_dt::sc_uint<dataWidth>>> data;
     sc_in<unsigned int> address_in;
@@ -34,21 +34,21 @@ SC_MODULE(STORAGE) {
     ///Output
     sc_vector<sc_out<sc_dt::sc_uint<dataWidth>>> result;
 
-    std::unordered_map<int, sc_dt::sc_uint<dataWidth>> storage;
+    std::unordered_map<int, sc_dt::sc_uint<dataWidth>> memory;
     int cacheline_size;
 
 
     /// SC_HAS_PROCESS declaration
-    SC_HAS_PROCESS(STORAGE);
+    SC_HAS_PROCESS(MEMORY);
 
     /**
-     * Storage constructor
+     * ;emory constructor
      * @param name: sc_module_name - Name of module instance
      * @param cache_line_width: int - Size of cache line in byte
      * Assignment of process() as SC_METHOD
      * Sensitivity for we, address_in, data signals
      */
-    STORAGE(sc_module_name name, int cache_line_width) : cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {
+    MEMORY(sc_module_name name, int cache_line_width) : cacheline_size(cache_line_width), data("data", cache_line_width / 4), result("result", cache_line_width / 4) {
         SC_METHOD(process);
         sensitive << we << address_in;
         for (auto& d : data) {
@@ -58,8 +58,8 @@ SC_MODULE(STORAGE) {
 
     /**
      * SystemC process method
-     * Processes inbound signals to write data to storage or return data to outbound signals
-     * Lazy initialization of previously unused storage cells with default value 0
+     * Processes inbound signals to write data to memory or return data to outbound signals
+     * Lazy initialization of previously unused memory cells with default value 0
      */
     void process() {
         int offsetBits = log2(cacheline_size/4);
@@ -74,10 +74,10 @@ SC_MODULE(STORAGE) {
 
         if (we) {
             for (int i = 0; i < cacheline_size / 4; i++) {
-                storage[address + i] = data[i].read();
+                memory[address + i] = data[i].read();
             }
         } else {
-            if (storage.find(address) == storage.end()) {
+            if (memory.find(address) == memory.end()) {
                 // Alternatively set result to a default value - e.g. -1
                 // throw std::invalid_argument("Accessing unwritten address.");
                 for (int i = 0; i < cacheline_size / 4; i++) {
@@ -86,7 +86,7 @@ SC_MODULE(STORAGE) {
                 return;
             }
             for (int i = 0; i < cacheline_size / 4; i++) {
-                result[i].write(storage[address + i]);
+                result[i].write(memory[address + i]);
             }
         }
     }

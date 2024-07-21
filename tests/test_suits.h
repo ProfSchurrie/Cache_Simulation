@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include <systemc.h>
-#include "../src/sc_modules/storage.hpp"
+#include "../src/sc_modules/memory.hpp"
 #include "../src/sc_modules/cpu_unit.hpp"
 #include "../src/sc_modules/cache_unit/cache_unit.hpp"
 #include "../src/sc_modules/cache_line/cache_line.hpp"
@@ -39,10 +39,10 @@
 //     }
 // };
 
-// class Storage_Tests : public ::testing::Test {
+// class Memory_Tests : public ::testing::Test {
 // protected:
 //     // Static attributes to be used in tests
-//     static STORAGE<32, 16>* storage;
+//     static MEMORY<32, 16>* memory;
 //     static sc_vector<sc_signal<sc_uint<32>>> data;
 //     static sc_signal<unsigned int> address_in;
 //     static sc_signal<bool> we;
@@ -51,19 +51,19 @@
 // public:
 //     // SetUpTestSuite method to initialize attributes
 //     static void SetUpTestSuite() {
-//         storage = new STORAGE<32, 16>("storage");
+//         memory = new MEMORY<32, 16>("memory");
 //         for(int i = 0; i < 4; i++){
-//             storage->data[i](data[i]);
-//             storage->result[i](result[i]);
+//             memory->data[i](data[i]);
+//             memory->result[i](result[i]);
 //         }
-//         storage->we(we);
-//         storage->address_in(address_in);
+//         memory->we(we);
+//         memory->address_in(address_in);
 //     }
 
 //     // TearDownTestSuite method to clean up if necessary
 //     static void TearDownTestSuite() {
 //         sc_stop();
-//         delete storage;
+//         delete memory;
 //     }
 // };
 

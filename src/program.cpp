@@ -84,13 +84,13 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
             }
         }
 
-        // storage
-        sc_trace(trace, cpu_unit.cache_unit->storage->address_in, "storage_address_in");
-        sc_trace(trace, cpu_unit.cache_unit->storage->we, "storage_we");
+        // memory
+        sc_trace(trace, cpu_unit.cache_unit->memory->address_in, "memory_address_in");
+        sc_trace(trace, cpu_unit.cache_unit->memory->we, "memory_we");
 
         for (int i = 0; i < cacheLineSize / 4; ++i) {
-            sc_trace(trace, cpu_unit.cache_unit->storage->data[i], "storage_data_" + std::to_string(i));
-            sc_trace(trace, cpu_unit.cache_unit->storage->result[i], "storage_result_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->memory->data[i], "memory_data_" + std::to_string(i));
+            sc_trace(trace, cpu_unit.cache_unit->memory->result[i], "memory_result_" + std::to_string(i));
         }
     }
 

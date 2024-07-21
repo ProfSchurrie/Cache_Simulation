@@ -1,7 +1,7 @@
 // tests/test_math_operations.cpp
 #include <gtest/gtest.h>
 #include <systemc.h>
-// #include "../src/sc_modules/storage.hpp"
+// #include "../src/sc_modules/memory.hpp"
 #include "../src/sc_modules/cache_line/cache_line.hpp"
 // #include "../src/sc_modules/cache_unit/cache_unit.hpp"
 // #include "../src/project.hpp"
@@ -98,28 +98,28 @@
     //     {0x00000024, 0x0, 0}  // Read from address 0x00000024
     // };
 
-//     std::unordered_map<int, sc_dt::sc_uint<32>> storage;
+//     std::unordered_map<int, sc_dt::sc_uint<32>> memory;
 
 //     for(const auto& request:requests){
 //         if(request.we){
-//             storage[request.addr] = request.data;
+//             memory[request.addr] = request.data;
 //         }
 //         address_in.write(request.addr);
 //         data_in.write(request.data);
 //         we.write(request.we);
 //         sc_start(10, SC_NS);
 //         if(!request.we){
-//             EXPECT_EQ(data_out.read(),storage[request.addr]);
+//             EXPECT_EQ(data_out.read(),memory[request.addr]);
 //         }
 //     }
 // }
 
 // Definition of static members
-// STORAGE<32, 16>* Storage_Tests::storage = nullptr;
-// sc_vector<sc_signal<sc_uint<32>>> Storage_Tests::data("data", 4);
-// sc_signal<unsigned int> Storage_Tests::address_in;
-// sc_signal<bool> Storage_Tests::we;
-// sc_vector<sc_signal<sc_uint<32>>> Storage_Tests::result("result", 4);
+// MEMORY<32, 16>* Memory_Tests::memory = nullptr;
+// sc_vector<sc_signal<sc_uint<32>>> Memory_Tests::data("data", 4);
+// sc_signal<unsigned int> Memory_Tests::address_in;
+// sc_signal<bool> Memory_Tests::we;
+// sc_vector<sc_signal<sc_uint<32>>> Memory_Tests::result("result", 4);
 
 // struct Cachline_Request {
 //     uint32_t addr ;
@@ -228,7 +228,7 @@ TEST_F(Cache_Line_Tests, MultipleCacheLines) {
 //     }
 // }
 
-// TEST_F(Storage_Tests, Storage_Test) {
+// TEST_F(Memory_Tests, Memory_Test) {
 //     Cachline_Request requests[20] = {
 //         // Write requests (address with last 2 bits 00, 01, 10, 11)
 //         {0x1000, data_arr[0], 1}, // 0x1000, 0x1001, 0x1002, 0x1003
@@ -267,7 +267,7 @@ TEST_F(Cache_Line_Tests, MultipleCacheLines) {
 //             for(int i = 0; i < 4;i++){
 //                 int line = (request.addr >> 12) -1;
 //                 uint32_t val = data_arr[line][i];
-//                 EXPECT_EQ(data_arr[line][i], storage->result[i].read());
+//                 EXPECT_EQ(data_arr[line][i], memory->result[i].read());
 //             }
 //         }
 //     }
