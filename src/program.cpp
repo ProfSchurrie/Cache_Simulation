@@ -1,4 +1,5 @@
 #include <systemc>
+#include <stdint.h>
 #include "project.hpp"
 #include "program.hpp"
 #include "sc_modules/cpu_unit.hpp"
@@ -129,7 +130,7 @@ extern "C" struct Result run_simulation(int cycles, int directMapped, unsigned c
 
 
     Result res;
-    res.cycles = cpu_unit.elapsed_cycles;
+    res.cycles = cpu_unit.earlyFinished ? SIZE_MAX : cpu_unit.elapsed_cycles;
     res.hits = cpu_unit.hits;
     res.misses = cpu_unit.misses;
     res.primitiveGateCount = gate_count;
