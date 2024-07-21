@@ -66,6 +66,7 @@
         "span": "cpp",
         "variant": "cpp",
         "bitset": "cpp",
-        "cache": "c"
+        "cache": "c",
+        "unordered_set": "cpp"
     }
 }

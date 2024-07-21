@@ -268,6 +268,7 @@ struct Cache_Unit : public sc_module {
                 std::cout << "Writing" << std::endl;
                 /// WRITE operation
                 if (!cache_hit) {
+                    delete[] line_vector;
                     line_vector = read_from_mem(addr_in.read());  // read line to edit from mem
                 }
                 line_vector[offset] = data_in.read();  // write change to array
@@ -279,6 +280,7 @@ struct Cache_Unit : public sc_module {
                 std::cout << "Reading" << std::endl;
                 // READ operation
                 if (!cache_hit) {
+                    delete[] line_vector;
                     line_vector = read_from_mem(addr_in.read());  // read line from mem
                     /// Read-through
                     write_to_cacheline(index, line_vector, tag);  // write line from mem to cache
@@ -287,6 +289,8 @@ struct Cache_Unit : public sc_module {
             }
 
             hit_out.write(cache_hit);
+
+            delete[] line_vector;
 
             std::cout << "Done" << std::endl;
             std::cout << std::endl;
